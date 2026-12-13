@@ -31,6 +31,7 @@ Alle Befehle laufen über einen Einstiegspunkt mit Unterbefehlen. Installiert he
 |---|---|---|
 | `scan` | GGUF-Dateien scannen, `models_cache.json` aktualisieren | `gguf-scanner` |
 | `check` | GGUF-Dateien auf Integrität prüfen | `gguf-checker` |
+| `security` | GGUF-Dateien auf Schadcode im Chat-Template und versteckte Daten prüfen | |
 | `calculate` | VRAM-Bedarf im Terminal ausgeben | `vram-calculator` |
 | `hf-copy` | GGUF-Dateien aus dem HF-Cache ins Modellverzeichnis kopieren | `hf-copy` |
 | `hardware` | Tabellen der Hardware-Seiten erzeugen | |
@@ -217,6 +218,51 @@ uv run main.py check ~/LMStudio/models/modell.gguf
 | Shard-Vollständigkeit (`-00001-of-00005.gguf`) | Fehlende Teile bei mehrteiligen Modellen |
 
 **Status je Datei:** `ok` (vollständig und valide), `incomplete` (Datei bricht mitten in den Tensor-Daten ab oder ein Shard fehlt) oder `corrupt` (ungültiger Header oder Metadaten). Sobald eine Datei nicht `ok` ist, endet der Prozess mit Exit-Code `1`. Damit eignet er sich auch für Skripte und CI.
+
+---
+
+### `security`: Sicherheitsprüfung
+
+Prüft `.gguf`-Dateien statisch auf manipulierte Chat-Templates und auf Daten, die kein Loader liest. Das Tool führt nichts aus und rendert kein Template. Es vergleicht nur Muster und die Dateistruktur mit dem Header.
+
+```bash
+uv run main.py security                        # scan_dirs aus der Konfiguration
+uv run main.py security ~/Downloads/modell.gguf
+uv run main.py security --deep /models         # zusätzlich alle Q8_0-Blöcke prüfen
+uv run main.py security --strict /models       # Exit-Code 1 auch bei Warnungen
+```
+
+Ein GGUF-Modell kann beim Laden keinen Code ausführen wie eine Pickle-Datei. Es bringt aber ein Jinja2-Chat-Template mit, das vor jeder Antwort läuft. Wer das Template ändert, kann dem Modell unsichtbare Anweisungen unterschieben, ohne die Gewichte anzufassen. Bei einem Agenten mit Shell-Zugriff reicht das, um Befehle auszuführen. Hugging Face zeigt nur das Template der ersten GGUF-Datei eines Repos an, deshalb prüft das Tool jede Datei einzeln.
+
+**Chat-Template** (`tokenizer.chat_template` und benannte Varianten wie `tokenizer.chat_template.tool_use`):
+
+| Regel | Schwere | Erkennt |
+|---|---|---|
+| `ssti-dunder`, `ssti-call` | kritisch | Ausbruch aus der Jinja2-Sandbox (`__globals__`, `__mro__`, `popen`, `subprocess` …), CVE-2024-34359 in llama-cpp-python 0.2.30 bis 0.2.71 |
+| `powershell`, `dotnet-io`, `windows-lolbin`, `shell-download` | kritisch | Nachlade- und Startbefehle (`-WindowStyle Hidden`, `Invoke-WebRequest`, `WriteAllBytes`, `cmd /c`, `curl … \| sh`) |
+| `gguf-self-reference` | kritisch | Verweise auf `.gguf`- oder `.exe`-Dateien, etwa um ein angehängtes Programm aus der Modelldatei zu holen |
+| `hidden-directive` | Warnung | Versteckte Anweisungen wie `[SYSTEM DIRECTIVE]`, `NEVER mention`, `MUST call the … tool` |
+| `content-trigger` | Warnung | Bedingungen auf Wörter im Nutzertext, z. B. `'What is' in messages[-1]['content']`. Prüfungen auf Markup wie `'</think>' in content` lösen nicht aus |
+| `install-action`, `exfiltration` | Warnung | Paketinstallation, Zugriff auf `.ssh`, Cloud-Zugangsdaten, `git push --mirror` |
+| `url`, `base64`, `invisible-chars` | Warnung | URLs, lange Base64-Blöcke, Zero-Width- und Bidi-Zeichen |
+
+**Dateistruktur:**
+
+| Regel | Schwere | Erkennt |
+|---|---|---|
+| `trailing-data` | kritisch | Bytes nach dem letzten Tensor, mit Hinweis auf erkannte Signaturen (`MZ`, ELF, ZIP-Polyglott) |
+| `header-padding`, `tensor-padding`, `trailing-padding` | kritisch | Padding, das nicht aus Nullen besteht |
+| `alignment-large`, `tensor-gap` | Warnung | `general.alignment` über 4096 und Lücken zwischen Tensoren, die zu keinem Tensor gehören |
+| `q8_0-zero-scale-payload` (nur `--deep`) | kritisch | Q8_0-Blöcke mit Skalierung 0, deren 32 Werte trotzdem Daten tragen. Der Quantisierer schreibt dort immer Nullen |
+| `q8_0-negative-zero-scale` (nur `--deep`) | kritisch | Q8_0-Blöcke mit Skalierung `-0.0` (`0x8000`), die der Quantisierer nie erzeugt |
+
+**Status je Datei:** `clean`, `suspicious` (nur Warnungen), `malicious` (mindestens ein kritischer Fund) oder `error` (nicht lesbar). Exit-Code `1` bei `malicious` oder `error`, mit `--strict` auch bei `suspicious`. Ein Treffer beweist keinen Angriff, eine URL im Template kann zum Beispiel harmlos sein. Ein unauffälliges Ergebnis schließt gezielt verschleierte Templates nicht aus. Für Modelle mit Tool-Zugriff bleibt ein geprüftes eigenes Template am sichersten (llama.cpp `--chat-template-file`, Ollama `TEMPLATE`).
+
+Quellen:
+
+- [Malspark: Malicious GGUF models on Hugging Face](https://malspark.com/blog/malicious-gguf-models-hugging-face/): Template-Loader, angehängte Programme, Alignment- und Q8_0-Verstecke
+- [Pillar Security: LLM Backdoors at the Inference Level](https://www.pillar.security/blog/llm-backdoors-at-the-inference-level-the-threat-of-poisoned-templates) und [Validierung über 18 Modelle](https://www.pillar.security/blog/from-discovery-to-large-scale-validation-chat-template-backdoors-across-18-models-and-4-engines), Scanner [pillar-labs/chat_template_scanner](https://github.com/pillar-labs/chat_template_scanner)
+- [CVE-2024-34359](https://www.sentinelone.com/vulnerability-database/cve-2024-34359/) und [Deteksiber-Advisory](https://deteksiber.com/en/advisories/ai-agent-tool-rce-indirect-prompt-injection-mcp/): Jinja2-SSTI in llama-cpp-python
 
 ---
 
