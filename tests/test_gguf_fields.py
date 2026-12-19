@@ -1,3 +1,4 @@
+import pytest
 
 from tests.conftest import (
     FakeBytesPart,
@@ -18,6 +19,7 @@ from vram_model_calculator.gguf_fields import (
     get_str,
     get_vocab_size,
     iter_decoded_parts,
+    unknown_quant_type_id,
 )
 
 
@@ -216,3 +218,22 @@ class TestGetSlidingWindow:
             "arch.attention.sliding_window_pattern": array_field([1, 1, 0, 1, 1, 0]),
         })
         assert get_sliding_window(reader, "arch", 6) == (512, (True, True, False, True, True, False))
+
+
+class TestFileTypeMap:
+    @pytest.mark.parametrize(("file_type", "name"), [
+        (15, "Q4_K_M"), (40, "Q1_0"), (41, "Q2_0"), (42, "F8_E4M3"), (143, "PTQ1_0"),
+    ])
+    def test_maps_file_types_newer_than_the_gguf_release(self, file_type, name):
+        assert FILE_TYPE_MAP[file_type] == name
+
+
+class TestUnknownQuantTypeId:
+    def test_parses_gguf_reader_error(self):
+        assert unknown_quant_type_id(ValueError("42 is not a valid GGMLQuantizationType")) == 42
+
+    def test_other_errors_are_none(self):
+        assert unknown_quant_type_id(ValueError("cannot reshape array")) is None
+
+    def test_parses_numpy_scalar_in_message(self):
+        assert unknown_quant_type_id(ValueError("np.uint32(42) is not a valid GGMLQuantizationType")) == 42

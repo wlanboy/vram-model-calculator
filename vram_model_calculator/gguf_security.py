@@ -18,11 +18,12 @@ import re
 import unicodedata
 
 import numpy as np
-from gguf import GGMLQuantizationType, GGUFReader
+from gguf import GGMLQuantizationType
 from tqdm import tqdm
 
 from .config import load_config
 from .files import collect_gguf_files
+from .gguf_fields import open_tolerant_reader
 
 CRITICAL = "critical"
 WARNING = "warning"
@@ -293,7 +294,7 @@ def scan_file(path, deep=False):
     """
     try:
         file_size = os.path.getsize(path)
-        reader = GGUFReader(path)
+        reader = open_tolerant_reader(path)
     except Exception as e:  # noqa: BLE001 -- any parse failure is reported as a result, not raised
         return {"status": "error", "findings": [], "reason": str(e)}
 

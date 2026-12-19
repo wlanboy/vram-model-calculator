@@ -2,11 +2,11 @@ import argparse
 import os
 import struct
 
-from gguf import GGUFReader
 from tqdm import tqdm
 
 from .config import load_config
 from .files import collect_gguf_files, get_shard_info, group_shards
+from .gguf_fields import open_tolerant_reader, unknown_quant_type_id
 
 GGUF_MAGIC = b'GGUF'
 SUPPORTED_VERSIONS = (2, 3)
@@ -34,7 +34,9 @@ def check_file(file_path):
     """Checks a single GGUF file for structural correctness and completeness.
 
     Returns a dict with at least a "status" key: "ok", "incomplete" (file is
-    truncated / missing tensor data) or "corrupt" (malformed header/metadata).
+    truncated / missing tensor data), "corrupt" (malformed header/metadata) or
+    "unsupported" (a tensor type too new for the installed gguf lib, so the
+    tensor sizes and with them completeness can't be checked).
     """
     if not os.path.isfile(file_path):
         return {"status": "corrupt", "reason": "Datei nicht gefunden"}
@@ -46,9 +48,17 @@ def check_file(file_path):
     actual_size = os.path.getsize(file_path)
 
     try:
-        reader = GGUFReader(file_path)
+        reader = open_tolerant_reader(file_path)
     except Exception as e:  # noqa: BLE001 -- any parse failure must be classified, not propagated
         msg = str(e)
+        type_id = unknown_quant_type_id(e)
+        if type_id is not None:
+            return {
+                "status": "unsupported",
+                "reason": f"Unbekannter Tensor-Typ {type_id}, Vollständigkeit nicht prüfbar "
+                          "(gguf-Paket aktualisieren)",
+                "tensor_type": type_id,
+            }
         # A truncated file typically breaks while reshaping the last readable
         # tensor's data, or runs out of bytes while parsing kv/tensor-info
         # sections (IndexError from numpy on an out-of-range memmap slice).
@@ -106,6 +116,9 @@ class ScanReport:
         self.ok = []
         self.incomplete = []
         self.corrupt = []
+        # Not counted as a problem: the file may well be fine, it just
+        # can't be checked with the installed gguf lib.
+        self.unsupported = []
 
     def add(self, result, path):
         reason = result.get("reason", "")
@@ -113,6 +126,8 @@ class ScanReport:
             self.ok.append(path)
         elif result["status"] == "incomplete":
             self.incomplete.append((path, reason))
+        elif result["status"] == "unsupported":
+            self.unsupported.append((path, reason))
         else:
             self.corrupt.append((path, reason))
 
@@ -146,6 +161,10 @@ def run(args):
             report.incomplete.append((base, group_result.get("reason", "")))
 
     print(f"\n✅ OK: {len(report.ok)}")
+    if report.unsupported:
+        print(f"❓ Nicht prüfbar: {len(report.unsupported)}")
+        for path, reason in report.unsupported:
+            print(f"  - {path}: {reason}")
     if report.incomplete:
         print(f"⚠️ Unvollständig: {len(report.incomplete)}")
         for path, reason in report.incomplete:

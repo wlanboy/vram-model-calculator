@@ -176,3 +176,11 @@ class TestMain:
 
     def test_no_files(self, tmp_path):
         assert main([str(tmp_path)]) == 1
+
+
+def test_new_quant_type_file_is_scanned(tmp_path):
+    from tests.test_gguf_checker import write_single_tensor_gguf
+
+    f = tmp_path / "q2_0.gguf"
+    write_single_tensor_gguf(f, 42, 128, 36)
+    assert scan_file(str(f))["status"] == "clean"

@@ -3,29 +3,126 @@
 Pulls typed values out of a GGUFReader without knowing anything about model
 architectures, naming conventions, or capability detection.
 """
-from gguf import GGUFReader
+import re
+from typing import cast
+
+import numpy as np
+from gguf import GGML_QUANT_SIZES, GGMLQuantizationType, GGUFReader, ReaderTensor
+
+# Mirrors gguf-py's LlamaFileType enum (gguf-py/gguf/constants.py in
+# llama.cpp master, 2026-12). IDs 4-6 and 33-35 are retired/reserved (old
+# Q4_1_SOME_F16/Q4_2/Q4_3 and the Q4_0_4_4/4_8/8_8 repack formats,
+# respectively) and left unmapped. 41, 42 and 143 are newer than the
+# released gguf==0.19.0, so they're needed even when the enum imports fine.
+_KNOWN_FILE_TYPES = {
+    0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 7: "Q8_0",
+    8: "Q5_0", 9: "Q5_1", 10: "Q2_K", 11: "Q3_K_S", 12: "Q3_K_M",
+    13: "Q3_K_L", 14: "Q4_K_S", 15: "Q4_K_M", 16: "Q5_K_S", 17: "Q5_K_M",
+    18: "Q6_K", 19: "IQ2_XXS", 20: "IQ2_XS", 21: "Q2_K_S", 22: "IQ3_XS",
+    23: "IQ3_XXS", 24: "IQ1_S", 25: "IQ4_NL", 26: "IQ3_S", 27: "IQ3_M",
+    28: "IQ2_S", 29: "IQ2_M", 30: "IQ4_XS", 31: "IQ1_M", 32: "BF16",
+    36: "TQ1_0", 37: "TQ2_0", 38: "MXFP4_MOE", 39: "NVFP4",
+    40: "Q1_0", 41: "Q2_0", 42: "F8_E4M3", 143: "PTQ1_0", 1024: "GUESSED",
+}
 
 try:
     from gguf.constants import LlamaFileType
-    FILE_TYPE_MAP = {
+    FILE_TYPE_MAP = _KNOWN_FILE_TYPES | {
         e.value: e.name.replace("MOSTLY_", "").replace("ALL_", "")
         for e in LlamaFileType
     }
 except ImportError:
-    # Mirrors gguf-py's LlamaFileType enum (checked against installed
-    # gguf==0.19.0, gguf-py/gguf/constants.py, 2026-09). IDs 4-6 and
-    # 33-35 are retired/reserved (old Q4_1_SOME_F16/Q4_2/Q4_3 and the
-    # Q4_0_4_4/4_8/8_8 repack formats, respectively) and left unmapped.
-    FILE_TYPE_MAP = {
-        0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 7: "Q8_0",
-        8: "Q5_0", 9: "Q5_1", 10: "Q2_K", 11: "Q3_K_S", 12: "Q3_K_M",
-        13: "Q3_K_L", 14: "Q4_K_S", 15: "Q4_K_M", 16: "Q5_K_S", 17: "Q5_K_M",
-        18: "Q6_K", 19: "IQ2_XXS", 20: "IQ2_XS", 21: "Q2_K_S", 22: "IQ3_XS",
-        23: "IQ3_XXS", 24: "IQ1_S", 25: "IQ4_NL", 26: "IQ3_S", 27: "IQ3_M",
-        28: "IQ2_S", 29: "IQ2_M", 30: "IQ4_XS", 31: "IQ1_M", 32: "BF16",
-        36: "TQ1_0", 37: "TQ2_0", 38: "MXFP4_MOE", 39: "NVFP4",
-        40: "Q1_0", 1024: "GUESSED",
-    }
+    FILE_TYPE_MAP = dict(_KNOWN_FILE_TYPES)
+
+# (block size, bytes per block) of tensor types that llama.cpp master knows
+# but the installed gguf lib may not yet (GGML_QUANT_SIZES in
+# gguf-py/gguf/constants.py). GGUFReader rejects a file with such a tensor
+# outright; open_tolerant_reader uses these sizes to read it anyway.
+EXTRA_QUANT_SIZES = {
+    42: ("Q2_0", 64, 2 + 16),
+    43: ("F8_E4M3", 1, 1),
+    143: ("PTQ1_0", 128, 2 + 24 + 2),
+}
+
+# "42 is not a valid ..." or, with a numpy scalar, "np.uint32(42) is not a valid ..."
+_UNKNOWN_QUANT_RE = re.compile(r"(\d+)\)? is not a valid GGMLQuantizationType")
+
+
+class UnknownQuantTypeError(ValueError):
+    """A tensor uses a type ID neither the gguf lib nor EXTRA_QUANT_SIZES knows."""
+
+    def __init__(self, type_id, tensor_name):
+        super().__init__(
+            f"Unbekannter Tensor-Typ {type_id} (Tensor {tensor_name}), "
+            "installierte gguf-Version zu alt?"
+        )
+        self.type_id = type_id
+
+
+def unknown_quant_type_id(exc):
+    """The tensor type ID a GGUFReader failure was about, or None if it
+    failed for another reason (e.g. a truncated file)."""
+    if isinstance(exc, UnknownQuantTypeError):
+        return exc.type_id
+    m = _UNKNOWN_QUANT_RE.search(str(exc))
+    return int(m.group(1)) if m else None
+
+
+def _tensor_type_and_size(type_id, tensor_name):
+    try:
+        ggml_type = GGMLQuantizationType(type_id)
+        block_size, type_size = GGML_QUANT_SIZES[ggml_type]
+        return ggml_type, block_size, type_size
+    except (ValueError, KeyError):
+        pass
+    if type_id in EXTRA_QUANT_SIZES:
+        _, block_size, type_size = EXTRA_QUANT_SIZES[type_id]
+        return type_id, block_size, type_size
+    raise UnknownQuantTypeError(type_id, tensor_name)
+
+
+class _TolerantReader(GGUFReader):
+    """GGUFReader that also lists tensors of the types in EXTRA_QUANT_SIZES.
+
+    Builds the tensor list like GGUFReader._build_tensors, but leaves
+    `data` as an empty array (no consumer here reads tensor contents through
+    it; they slice reader.data by data_offset/n_bytes) and keeps a tensor's
+    type as a plain int where the gguf lib has no enum member for it.
+    """
+
+    def _build_tensors(self, start_offs, fields):
+        tensors = []
+        for field in fields:
+            _name_len, name_data, _n_dims, dims, raw_dtype, offset_tensor = field.parts
+            name = str(bytes(name_data), encoding="utf-8")
+            ggml_type, block_size, type_size = _tensor_type_and_size(int(raw_dtype[0]), name)
+            n_elems = int(np.prod(dims))
+            tensors.append(ReaderTensor(
+                name=name,
+                # a plain int for EXTRA_QUANT_SIZES types; IntEnum compares equal
+                tensor_type=cast(GGMLQuantizationType, ggml_type),
+                shape=dims,
+                n_elements=n_elems,
+                n_bytes=n_elems * type_size // block_size,
+                data_offset=int(start_offs + offset_tensor[0]),
+                data=np.empty(0, dtype=np.uint8),
+                field=field,
+            ))
+        self.tensors = tensors
+
+
+def open_tolerant_reader(file_path):
+    """GGUFReader for structural checks (gguf_checker, gguf_security) that
+    also copes with the tensor types in EXTRA_QUANT_SIZES. Raises
+    UnknownQuantTypeError for a type nobody knows, and whatever GGUFReader
+    raises for any other problem."""
+    try:
+        return GGUFReader(file_path)
+    except ValueError as e:
+        if unknown_quant_type_id(e) is None:
+            raise
+    return _TolerantReader(file_path)
+
 
 try:
     from gguf.constants import GGUFValueType as _GVT

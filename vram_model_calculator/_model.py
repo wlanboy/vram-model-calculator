@@ -61,8 +61,14 @@ DIFFUSION_ARCHS = {
 # instead of a per-head KV cache, they cache a single shared compressed
 # vector per token per layer, sized kv_lora_rank + rope.dimension_count
 # (see llama.cpp src/models/deepseek2.cpp). The generic n_kv_heads * head_dim
-# formula wildly overstates their KV-cache VRAM.
-MLA_ARCHS = {"deepseek2", "deepseek2-ocr", "minicpm3", "glm-dsa", "mistral4"}
+# formula wildly overstates their KV-cache VRAM. dots3note and Hunyuan V4
+# Flash mix MLA with sliding-window layers (attention.kv_lora_rank_swa);
+# Mistral Large 4 lets layers reuse an earlier layer's MLA cache
+# (attention.kv_source_map).
+MLA_ARCHS = {
+    "deepseek2", "deepseek2-ocr", "deepseek32", "minicpm3", "glm-dsa", "mistral4",
+    "mistral-large4", "dots3note", "hy_v4", "hy_v4_flash", "xing4_0",
+}
 
 # Built-in sliding-window layer pattern, (period, dense_first), for
 # architectures whose GGUFs often carry attention.sliding_window but no
@@ -182,6 +188,9 @@ class ModelShape:
     n_heads: int
     n_kv_heads: int | None  # None => pure SSM: no classic per-head KV cache
     mla_kv_dim: int | None = None
+    # MLA width of the sliding-window layers where it differs from the full
+    # layers' (dots3note: attention.kv_lora_rank_swa + rope dims).
+    mla_kv_dim_swa: int | None = None
     # Sliding-window attention (Gemma2/3/4, Cohere2, gpt-oss, ...): the layers
     # flagged True in swa_pattern cache only swa_window tokens each,
     # regardless of context length, instead of scaling with the full context
@@ -240,24 +249,32 @@ class ModelShape:
             total += self._kv_heads(il) * dims * KV_BYTES_PER_ELEMENT
         return total
 
+    def _mla_kv_bytes(self, swa):
+        """Like _kv_bytes for MLA architectures (DeepSeek2, GLM-DSA,
+        Mistral4, MiniCPM3, ...), which cache a single shared compressed
+        vector per token and layer instead of a value per KV head. Layers
+        without a cache of their own (kv_heads 0: recurrent or reusing
+        another layer's cache) contribute nothing."""
+        dim = ((self.mla_kv_dim_swa or self.mla_kv_dim) if swa else self.mla_kv_dim) or 0
+        n = sum(1 for il in range(self.n_layers) if self._is_swa(il) == swa and self._kv_heads(il))
+        return n * dim * KV_BYTES_PER_ELEMENT
+
     def kv_bytes_per_ctx_token(self):
         """Bytes of KV-cache per context token contributed by the model's
         full/global-attention layers (all layers, unless swa_pattern carves
         some out into kv_bytes_per_ctx_token_swa instead)."""
         if self.mla_kv_dim:
-            # MLA architectures (DeepSeek2, GLM-DSA, Mistral4, MiniCPM3) cache
-            # a single shared compressed vector per token/layer instead of a
-            # value per KV-head. They don't combine with sliding-window
-            # attention in practice, so swa_pattern is ignored here.
-            return self.n_layers * self.mla_kv_dim * KV_BYTES_PER_ELEMENT
+            return self._mla_kv_bytes(swa=False)
         return self._kv_bytes(swa=False)
 
     def kv_bytes_per_ctx_token_swa(self):
         """Bytes of KV-cache per context token contributed by the model's
         local/sliding-window-attention layers, to be multiplied by
         min(ctx, swa_window) rather than the raw context length."""
-        if self.mla_kv_dim or not self.swa_window:
+        if not self.swa_window:
             return 0
+        if self.mla_kv_dim:
+            return self._mla_kv_bytes(swa=True)
         return self._kv_bytes(swa=True)
 
 
@@ -398,6 +415,17 @@ def _kv_heads_per_layer(reader, arch, n_layers, n_kv_heads, is_ssm):
         per_layer[kv_from_start:] = [0] * (n_layers - kv_from_start)
         varies = True
 
+    # attention.kv_source_map (Mistral Large 4): layer il reads the KV cache
+    # of layer map[il]; only layers mapped to themselves keep one of their
+    # own (llama_hparams::has_kv).
+    source = get_int_list(reader, f"{arch}.attention.kv_source_map")
+    if source is not None and n_layers:
+        source = source * n_layers if len(source) == 1 else source[:n_layers]
+        for il, src in enumerate(source):
+            if src != il and per_layer[il]:
+                per_layer[il] = 0
+                varies = True
+
     return tuple(per_layer) if varies else None
 
 
@@ -531,12 +559,17 @@ def get_model_params(file_path, file_size_bytes=None, dump_file=None):
         # SSM (no KV cache) rather than as all-attention.
         n_kv_heads = None if is_ssm else raw_kv
 
-    mla_kv_dim = None
+    mla_kv_dim = mla_kv_dim_swa = None
     if arch_lower in MLA_ARCHS:
         kv_lora_rank = get_safe_int(reader, f"{arch}.attention.kv_lora_rank")
         rope_dim = get_safe_int(reader, f"{arch}.rope.dimension_count")
         if kv_lora_rank and rope_dim:
             mla_kv_dim = kv_lora_rank + rope_dim
+            # The SWA layers share the rope dims (llama.cpp: hparams.n_rot()
+            # for both layer types) but may compress to a different rank.
+            kv_lora_rank_swa = get_safe_int(reader, f"{arch}.attention.kv_lora_rank_swa")
+            if kv_lora_rank_swa:
+                mla_kv_dim_swa = kv_lora_rank_swa + rope_dim
 
     default_period, dense_first = SWA_DEFAULT_PATTERN.get(arch_lower, (None, False))
     swa_window, swa_pattern = get_sliding_window(reader, arch, n_layers or 0, default_period, dense_first)
@@ -550,6 +583,7 @@ def get_model_params(file_path, file_size_bytes=None, dump_file=None):
         n_heads=n_heads or 0,
         n_kv_heads=n_kv_heads,
         mla_kv_dim=mla_kv_dim,
+        mla_kv_dim_swa=mla_kv_dim_swa,
         swa_window=swa_window,
         swa_pattern=swa_pattern,
         kv_heads_per_layer=kv_heads_per_layer,

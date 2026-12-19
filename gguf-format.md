@@ -68,9 +68,9 @@ Alle architekturspezifischen Felder verwenden das Schema `{arch}.feldname`, wobe
 | `{arch}.attention.key_length` | uint32 | Head-Dimension für Keys (falls nicht standard) |
 | `{arch}.attention.value_length` | uint32 | Head-Dimension für Values (falls nicht standard) |
 
-**Vom Scanner zusätzlich für den KV-Cache ausgewertet:** `{arch}.attention.sliding_window`/`.sliding_window_pattern` (fehlt das Pattern, gilt der llama.cpp-Default der Architektur, z. B. 6 bei Gemma 3, 2 bei gpt-oss), `.key_length_swa`/`.value_length_swa` (gguf ≥ 0.19, eigene Head-Dimension der SWA-Layer, Gemma 4), `.head_count_kv` als Array pro Layer (Gemma 4; `0` = Recurrent-Layer bei Hybriden), `.shared_kv_layers` (die letzten n Layer nutzen den KV-Cache früherer Layer mit), `.recurrent_layers` bzw. `{arch}.full_attention_interval` (Hybride wie Qwen3.5). Bei MLA-Architekturen wird `kv_lora_rank + rope.dimension_count` verwendet.
+**Vom Scanner zusätzlich für den KV-Cache ausgewertet:** `{arch}.attention.sliding_window`/`.sliding_window_pattern` (fehlt das Pattern, gilt der llama.cpp-Default der Architektur, z. B. 6 bei Gemma 3, 2 bei gpt-oss), `.key_length_swa`/`.value_length_swa` (gguf ≥ 0.19, eigene Head-Dimension der SWA-Layer, Gemma 4), `.head_count_kv` als Array pro Layer (Gemma 4; `0` = Recurrent-Layer bei Hybriden), `.shared_kv_layers` (die letzten n Layer nutzen den KV-Cache früherer Layer mit), `.recurrent_layers` bzw. `{arch}.full_attention_interval` (Hybride wie Qwen3.5). Bei MLA-Architekturen wird `kv_lora_rank + rope.dimension_count` verwendet, auf SWA-Layern `kv_lora_rank_swa + rope.dimension_count` (dots3note; fehlt der Key, gilt der Rang der vollen Layer, z. B. Hunyuan V4 Flash) und nur für das Fenster. `.kv_source_map` (Mistral Large 4) nennt pro Layer den Layer, dessen KV-Cache er liest; nur Layer, die auf sich selbst zeigen, haben einen eigenen Cache.
 
-**Nicht ausgewertet:** `.key_length_mla`/`.value_length_mla`/`.kv_lora_rank_swa`, `.key_length_mla_swa`/`.compress_ratios` (DeepSeek4-artige komprimierte Caches) sowie der konstante Recurrent-State von SSM-/Hybrid-Layern (`ssm.*`).
+**Nicht ausgewertet:** `.key_length_mla`/`.value_length_mla`/`.key_length_mla_swa`/`.value_length_mla_swa` (Head-Dimension nach der Dekompression, nicht die Cache-Breite), `.compress_ratios`/`.kv_source_layers` (komprimierte Caches von DeepSeek-V4/V4.1) und der Indexer-Cache von DSA-Architekturen (`attention.indexer.*`).
 
 ### RoPE-Parameter
 
@@ -198,7 +198,11 @@ Der Wert von `general.file_type` ist ein Integer, der über die Enum-Klasse `Lla
 | 38 | MXFP4_MOE | Microscaling FP4 für MoE-Layer |
 | 39 | NVFP4 | Nvidia FP4-Quantisierung |
 | 40–41 | Q1_0/Q2_0 | 1-/2-bit Quantisierung |
+| 42 | F8_E4M3 | FP8-Gewichte (E4M3) |
+| 143 | PTQ1_0 | 1-bit Post-Training-Quantisierung |
 | 1024 | GUESSED | Sentinel: `file_type` fehlt in der Datei, vom Loader geschätzt |
+
+Stand 2026-12: IDs 41, 42 und 143 gibt es nur in llama.cpp master, noch nicht im PyPI-Release `gguf==0.19.0`. `gguf_fields.py` mappt sie deshalb immer selbst. Die zugehörigen Tensor-Typen (`GGMLQuantizationType` 42 = Q2_0, 43 = F8_E4M3, 143 = PTQ1_0; Blockgrößen in `EXTRA_QUANT_SIZES`) kennt `GGUFReader` 0.19.0 nicht und lehnt solche Dateien ab. `open_tolerant_reader` liest sie trotzdem, sodass Integritäts-Check und Security-Scan funktionieren. Ein Tensor-Typ, den weder das Paket noch diese Tabelle kennt, ergibt im Check den Status „nicht prüfbar“ (`unsupported`) statt „defekt“.
 
 Bekannte Diskrepanz (behoben 2026-09): Der interne Fallback in `gguf_fields.py` (greift nur, wenn das `gguf`-PyPI-Paket nicht installiert ist) war ab ID 21 falsch nummeriert und kannte IDs 39–41 nicht — wurde an obige Tabelle angeglichen.
 

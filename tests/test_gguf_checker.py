@@ -14,6 +14,17 @@ def write_header(path, magic=GGUF_MAGIC, version=3, extra=b""):
     path.write_bytes(magic + struct.pack("<I", version) + extra)
 
 
+def write_single_tensor_gguf(path, type_id, n_elements, data_bytes):
+    """Minimal GGUF v3 file with one 1-D tensor of a raw type ID, written by
+    hand because GGUFWriter only accepts types the installed gguf lib knows."""
+    name = b"blk.0.ffn_up.weight"
+    head = GGUF_MAGIC + struct.pack("<IQQ", 3, 1, 0)
+    head += struct.pack("<Q", len(name)) + name
+    head += struct.pack("<IQIQ", 1, n_elements, type_id, 0)
+    head += b"\x00" * (-len(head) % 32)
+    path.write_bytes(head + b"\x01" * data_bytes)
+
+
 class TestCheckHeader:
     def test_unreadable_file(self, tmp_path):
         missing = tmp_path / "nope.gguf"
@@ -72,6 +83,29 @@ class TestCheckFile:
         assert result["status"] in ("corrupt", "incomplete")
 
 
+class TestCheckFileNewQuantTypes:
+    # Q2_0 (ID 42): 64 elements per 18-byte block; not in gguf==0.19.0.
+    def test_type_known_only_to_llama_cpp_master_is_checked(self, tmp_path):
+        f = tmp_path / "q2_0.gguf"
+        write_single_tensor_gguf(f, 42, 128, 36)
+        result = check_file(str(f))
+        assert result["status"] == "ok"
+        assert result["n_tensors"] == 1
+
+    def test_truncated_file_with_new_type_is_incomplete(self, tmp_path):
+        f = tmp_path / "q2_0.gguf"
+        write_single_tensor_gguf(f, 42, 128, 20)
+        result = check_file(str(f))
+        assert result["status"] == "incomplete"
+
+    def test_unknown_type_is_unsupported_not_corrupt(self, tmp_path):
+        f = tmp_path / "future.gguf"
+        write_single_tensor_gguf(f, 999, 128, 64)
+        result = check_file(str(f))
+        assert result["status"] == "unsupported"
+        assert result["tensor_type"] == 999
+
+
 class TestCheckShardGroup:
     def test_all_shards_present(self):
         paths = [f"model-0000{i}-of-00003.gguf" for i in (1, 2, 3)]
@@ -101,6 +135,12 @@ class TestScanReport:
         assert report.incomplete == [("b.gguf", "missing bytes")]
         assert report.corrupt == [("c.gguf", "bad magic")]
         assert report.has_problems is True
+
+    def test_unsupported_is_listed_but_no_problem(self):
+        report = ScanReport()
+        report.add({"status": "unsupported", "reason": "Tensor-Typ 999"}, "a.gguf")
+        assert report.unsupported == [("a.gguf", "Tensor-Typ 999")]
+        assert report.has_problems is False
 
     def test_no_problems_when_all_ok(self):
         report = ScanReport()

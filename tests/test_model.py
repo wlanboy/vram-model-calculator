@@ -315,6 +315,49 @@ class TestGetModelParamsLlm:
         assert params["kv_layers"] == 4
         assert params["kv_bytes_per_ctx_token"] == 4 * 2 * (512 + 512) * 2
 
+    def test_kv_source_map_marks_layers_reusing_another_cache(self, patch_reader):
+        # Mistral Large 4: layers 1 and 3 read the MLA cache of layers 0 and 2.
+        patch_reader["reader"] = llama_reader(**{
+            "general.architecture": str_field("mistral-large4"),
+            "mistral-large4.block_count": int_field(4),
+            "mistral-large4.embedding_length": int_field(4096),
+            "mistral-large4.attention.head_count": int_field(32),
+            "mistral-large4.attention.head_count_kv": int_field(1),
+            "mistral-large4.attention.kv_lora_rank": int_field(512),
+            "mistral-large4.rope.dimension_count": int_field(64),
+            "mistral-large4.attention.kv_source_map": array_field([0, 0, 2, 2]),
+            "mistral-large4.vocab_size": int_field(32000),
+        })
+        params = get_model_params("/models/MistralLarge4/model.gguf", file_size_bytes=1)
+        assert params["kv_layers"] == 2
+        assert params["kv_bytes_per_ctx_token"] == 2 * 576 * 2
+
+    def test_kv_source_map_on_plain_attention(self, patch_reader):
+        patch_reader["reader"] = llama_reader(**{
+            "llama.block_count": int_field(4),
+            "llama.attention.kv_source_map": array_field([0, 1, 1, 3]),
+        })
+        params = get_model_params("/models/MyModel/model.gguf", file_size_bytes=1)
+        assert params["kv_layers"] == 3
+
+    def test_mla_swa_rank_from_kv_lora_rank_swa(self, patch_reader):
+        patch_reader["reader"] = llama_reader(**{
+            "general.architecture": str_field("dots3note"),
+            "dots3note.block_count": int_field(4),
+            "dots3note.embedding_length": int_field(4096),
+            "dots3note.attention.head_count": int_field(32),
+            "dots3note.attention.head_count_kv": int_field(1),
+            "dots3note.attention.kv_lora_rank": int_field(512),
+            "dots3note.attention.kv_lora_rank_swa": int_field(256),
+            "dots3note.rope.dimension_count": int_field(64),
+            "dots3note.attention.sliding_window": int_field(4096),
+            "dots3note.attention.sliding_window_pattern": array_field([1, 1, 1, 0]),
+            "dots3note.vocab_size": int_field(32000),
+        })
+        params = get_model_params("/models/dots3/model.gguf", file_size_bytes=1)
+        assert params["kv_bytes_per_ctx_token"] == 1 * (512 + 64) * 2
+        assert params["kv_bytes_per_ctx_token_swa"] == 3 * (256 + 64) * 2
+
     def test_hybrid_full_attention_interval(self, patch_reader):
         # Qwen3.5-0.8B header values: every 4th of 24 layers is attention.
         patch_reader["reader"] = llama_reader(**{
@@ -409,13 +452,30 @@ class TestModelShapeKvBytesPerCtxToken:
         assert shape.kv_bytes_per_ctx_token() == per_layer * 6
         assert shape.kv_bytes_per_ctx_token_swa() == 0
 
-    def test_mla_arch_ignores_swa_layers(self):
+    def test_mla_swa_layers_cache_only_the_window(self):
+        # dots3note/Hunyuan V4 Flash: MLA on every layer, but the
+        # sliding-window layers cache only swa_window tokens.
         shape = ModelShape(
             n_layers=32, n_embd=4096, n_heads=32, n_kv_heads=32, mla_kv_dim=576,
             swa_pattern=(True,) * 10 + (False,) * 22, swa_window=1024,
         )
-        assert shape.kv_bytes_per_ctx_token() == 32 * 576 * 2
-        assert shape.kv_bytes_per_ctx_token_swa() == 0
+        assert shape.kv_bytes_per_ctx_token() == 22 * 576 * 2
+        assert shape.kv_bytes_per_ctx_token_swa() == 10 * 576 * 2
+
+    def test_mla_swa_layers_use_their_own_rank(self):
+        shape = ModelShape(
+            n_layers=4, n_embd=4096, n_heads=32, n_kv_heads=1, mla_kv_dim=576,
+            mla_kv_dim_swa=320, swa_pattern=(True, True, True, False), swa_window=1024,
+        )
+        assert shape.kv_bytes_per_ctx_token() == 1 * 576 * 2
+        assert shape.kv_bytes_per_ctx_token_swa() == 3 * 320 * 2
+
+    def test_mla_skips_layers_without_own_cache(self):
+        shape = ModelShape(
+            n_layers=4, n_embd=4096, n_heads=32, n_kv_heads=1, mla_kv_dim=576,
+            kv_heads_per_layer=(1, 0, 1, 0),
+        )
+        assert shape.kv_bytes_per_ctx_token() == 2 * 576 * 2
 
     def test_key_value_length_override_n_embd_over_n_heads(self):
         # Qwen3-4B: n_embd/n_heads = 80, but key_length = value_length = 128.
