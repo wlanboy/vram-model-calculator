@@ -12,6 +12,8 @@
     --yellow-dim:  rgba(210, 153, 34, 0.12);
     --red:         #f85149;
     --red-dim:     rgba(248, 81, 73, 0.12);
+    --violet:      #a371f7;
+    --gradient:    linear-gradient(120deg, #58a6ff 0%, #a371f7 55%, #3fb950 100%);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -55,24 +57,6 @@ h1 {
     margin-top: 0.25rem;
 }
 
-.family-nav {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-    flex-shrink: 0;
-    flex-wrap: wrap;
-}
-
-.family-nav-label {
-    font-size: 0.68rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-    white-space: nowrap;
-}
-
 .family-link {
     display: inline-block;
     padding: 0.25rem 0.65rem;
@@ -91,6 +75,243 @@ h1 {
     background: rgba(88, 166, 255, 0.08);
 }
 
+/* ── Hero ───────────────────────────────────────────────── */
+
+.hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-bottom: 1.25rem;
+    padding: 1.75rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(88, 166, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(163, 113, 247, 0.14), transparent 50%),
+        linear-gradient(rgba(48, 54, 61, 0.35) 1px, transparent 1px) 0 0 / 100% 24px,
+        var(--surface);
+    overflow: hidden;
+}
+
+.hero-brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.hero-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    box-shadow: 0 0 0 1px var(--border), 0 8px 24px rgba(88, 166, 255, 0.25);
+}
+
+.hero-eyebrow {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.hero-title {
+    margin: 0;
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hero-lead {
+    max-width: 46ch;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+}
+
+.hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgba(13, 17, 23, 0.6);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    transition: border-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.hero-link:hover,
+.hero-link:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateX(2px);
+    outline: none;
+}
+
+/* ── Ansichts-Umschalter ─────────────────────────────────── */
+
+.view-switch {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.view-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.view-tab:hover { border-color: var(--text-muted); color: var(--text); }
+
+.view-tab[aria-selected="true"] {
+    border-color: transparent;
+    background:
+        linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
+        var(--gradient) border-box;
+    box-shadow: 0 8px 28px rgba(88, 166, 255, 0.12);
+    color: var(--text);
+}
+
+.view-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.view-tab-icon { font-size: 1.6rem; line-height: 1; }
+
+.view-tab-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.view-tab-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.view-tab[aria-selected="true"] .view-tab-title { color: var(--accent); }
+
+.view-tab-count {
+    margin-left: 0.3rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-family: ui-monospace, monospace;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.view-tab-count:empty { display: none; }
+
+.view-tab-desc { font-size: 0.8rem; color: var(--text-muted); }
+
+/* ── Familienkarten ─────────────────────────────────────── */
+
+.family-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+}
+
+.family-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.family-card:hover,
+.family-card:focus-visible {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+    outline: none;
+}
+
+.family-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.family-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.family-card-count {
+    font-family: ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.family-card-vendor {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.family-card-desc {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.family-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin-top: auto;
+    padding-top: 0.25rem;
+}
+
+.family-card-tags .badge:not(.badge-arch):not(.badge-moe) {
+    background: var(--surface-2);
+    color: var(--text-muted);
+}
+
+.family-card-tags .badge-moe { margin-left: 0; }
+
 /* ── Controls ───────────────────────────────────────────── */
 
 .controls {
@@ -101,7 +322,7 @@ h1 {
     padding: 1rem 1.25rem;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 12px;
 }
 
 .controls-search-row {
@@ -135,6 +356,7 @@ h1 {
     gap: 0.3rem;
 }
 
+.control-group .label-spacer,
 .control-group label {
     font-size: 0.7rem;
     font-weight: 600;
@@ -245,7 +467,7 @@ input[type="search"]::placeholder { color: var(--text-muted); }
 .table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 12px;
 }
 
 table {
@@ -400,6 +622,16 @@ tbody tr:hover { background: var(--surface); }
 
 /* ── Mobile ─────────────────────────────────────────────── */
 
+@media (max-width: 1000px) and (min-width: 641px) {
+    .hero { grid-template-columns: auto 1fr; }
+    .hero-link { justify-self: end; }
+    .hero-lead { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-link, .family-card { transition: none; transform: none !important; }
+}
+
 @media (max-width: 640px) {
     .container {
         padding: 1rem 0.75rem;
@@ -410,10 +642,32 @@ tbody tr:hover { background: var(--surface); }
         margin-bottom: 1rem;
     }
 
-    .family-nav {
-        flex-shrink: 1;
-        width: 100%;
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 1.25rem;
+        gap: 0.75rem;
     }
+
+    .hero-title { font-size: 1.7rem; }
+
+    .hero-link { justify-self: start; }
+
+    .controls-search-row { flex-wrap: wrap; }
+
+    .label-spacer { display: none; }
+
+    .view-switch { gap: 0.5rem; }
+
+    .view-tab {
+        padding: 0.7rem 0.8rem;
+        gap: 0.6rem;
+    }
+
+    .view-tab-icon { font-size: 1.25rem; }
+
+    .view-tab-desc { display: none; }
+
+    .family-grid { grid-template-columns: 1fr; }
 
     .control-group {
         width: 100%;

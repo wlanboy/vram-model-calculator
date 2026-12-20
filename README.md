@@ -35,7 +35,7 @@ Alle Befehle laufen über einen Einstiegspunkt mit Unterbefehlen. Installiert he
 | `calculate` | VRAM-Bedarf im Terminal ausgeben | `vram-calculator` |
 | `hf-copy` | GGUF-Dateien aus dem HF-Cache ins Modellverzeichnis kopieren | `hf-copy` |
 | `hardware` | Tabellen der Hardware-Seiten erzeugen | |
-| `families` | Navigation zu den Modellfamilien in `index.html` erzeugen | |
+| `families` | Familienkarten in `index.html` erzeugen | |
 | `markdown` | Markdown-Dateien der Modellfamilien aus den HTML-Seiten erzeugen | |
 
 Die alten Kurznamen bleiben als Aliase erhalten, `gguf-scanner --prune` entspricht also `vram-model-calculator scan --prune`.
@@ -350,7 +350,7 @@ Eine Browser-Anwendung ohne Build-Schritt aus vier Dateien:
 
 | Datei | Aufgabe |
 |---|---|
-| `index.html` | Struktur: Tabelle, Bedienelemente, Navigation zu Hardware und Modellfamilien |
+| `index.html` | Struktur: Umschalter zwischen den Ansichten „Modell-Daten“ (Bedienelemente und Tabelle) und „Modell-Familien“ (Karten), Link zur Hardware-Übersicht |
 | `filter.js` | JSON laden, VRAM berechnen, filtern, sortieren, Zustand in der URL halten |
 | `common.js` | HTML-Escaping und sortierbare Spaltenköpfe, gemeinsam mit den Hardware-Seiten |
 | `style.css` | Dark-Mode-Design |
@@ -415,7 +415,7 @@ Der Generator ordnet jedes Modell einem Cache-Eintrag zu, entweder über `cache_
 
 ### `modell-familien/`: Modellfamilien-Steckbriefe
 
-Übersichtsseiten je Modellfamilie mit Architektur, typischen Größen, Besonderheiten und Empfehlungen. `uv run main.py families` schreibt die Links in der Navigation von `index.html` zwischen die Marker `<!-- BEGIN FAMILIES -->` und `<!-- END FAMILIES -->`, alphabetisch sortiert. Der Linktext kommt aus `<meta name="nav-label" content="…">` der Seite, sonst aus dem `<title>` bis zum ersten Gedankenstrich. Eine neue Seite braucht also nur die Datei in `modell-familien/` und einen Lauf von `families`. Ein Test schlägt fehl, solange die Navigation veraltet ist.
+Übersichtsseiten je Modellfamilie mit Architektur, typischen Größen, Besonderheiten und Empfehlungen. Die Startseite zeigt sie in der Ansicht „Modell-Familien“ (`index.html#view=familien`) als Karten. `uv run main.py families` schreibt diese Karten alphabetisch sortiert zwischen die Marker `<!-- BEGIN FAMILIES -->` und `<!-- END FAMILIES -->`. Der Kartentitel kommt aus `<meta name="nav-label" content="…">` der Seite, sonst aus dem `<title>` bis zum ersten Gedankenstrich. Aus dem ersten `<p class="subtitle">` stammen Hersteller (erster Abschnitt vor ` · `) und Beschreibung, aus `<div class="family-tags">` die ersten fünf Tags, die Modellzahl aus der Anzahl der `spec-card`-Blöcke. Eine neue Seite braucht also nur die Datei in `modell-familien/` und einen Lauf von `families`. Ein Test schlägt fehl, solange die Karten veraltet sind.
 
 `uv run main.py markdown` wandelt jede Seite in `modell-familien/*.html` in eine gleichnamige `.md`-Datei um (Kopf, Steckbrief-Karten, Tabellen und Hinweisboxen). `--root` setzt das Repo-Verzeichnis, `--out` ein anderes Ausgabeverzeichnis statt `modell-familien/`. `--check` schreibt nichts und endet mit Exit-Code 1, wenn eine Markdown-Datei veraltet ist.
 

@@ -40,12 +40,17 @@
 
     const DEFAULT_VISIBLE = ["6", "12"];
 
+    // Ansichten der Startseite: Tabelle mit VRAM-Werten oder Familienkarten.
+    const VIEWS = ["daten", "familien"];
+    const VIEW_DEFAULT = "daten";
+
     let models = [];
     let mmprojByDir = {};
     const expanded = new Set();
 
     function defaultState() {
         return {
+            view:      VIEW_DEFAULT,
             ctx:       CTX_DEFAULT,
             sessions:  1,
             kvType:    KV_CACHE_TYPE_DEFAULT,
@@ -76,6 +81,7 @@
     function stateToHash() {
         const d = defaultState();
         const p = new URLSearchParams();
+        if (state.view !== d.view) p.set("view", state.view);
         if (state.ctx !== d.ctx) p.set("ctx", state.ctx);
         if (state.sessions !== d.sessions) p.set("s", state.sessions);
         if (state.kvType !== d.kvType) p.set("kv", state.kvType);
@@ -98,6 +104,7 @@
     function hashToState(hash) {
         const p = new URLSearchParams(hash.replace(/^#/, ""));
         const s = defaultState();
+        if (VIEWS.includes(p.get("view"))) s.view = p.get("view");
         const ctx = Number(p.get("ctx"));
         if (ctx >= CTX_MIN) s.ctx = Math.round(ctx / CTX_STEP) * CTX_STEP;
         const sessions = Number(p.get("s"));
@@ -297,6 +304,46 @@
                 (fitting.length ? m.size_gb > best.size_gb : m.size_gb < best.size_gb) ? m : best);
             return { model: pick, others: members.filter(m => m !== pick) };
         });
+    }
+
+    // ── Ansicht ──────────────────────────────────────────────
+
+    function renderView() {
+        VIEWS.forEach(function (view) {
+            const active = state.view === view;
+            const tab = document.getElementById("tab-" + view);
+            tab.setAttribute("aria-selected", active);
+            tab.tabIndex = active ? 0 : -1;
+            document.getElementById("view-" + view).hidden = !active;
+        });
+    }
+
+    function setView(view) {
+        state.view = view;
+        renderView();
+        saveState();
+    }
+
+    function initViewSwitch() {
+        const tabs = VIEWS.map(v => document.getElementById("tab-" + v));
+        tabs.forEach(function (tab, i) {
+            tab.addEventListener("click", () => setView(tab.dataset.view));
+            // Pfeiltasten wechseln den Reiter (WAI-ARIA Tabs).
+            tab.addEventListener("keydown", function (e) {
+                if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                e.preventDefault();
+                const next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+                setView(next.dataset.view);
+                next.focus();
+            });
+        });
+        document.getElementById("tab-count-familien").textContent =
+            document.querySelectorAll("#view-familien .family-card").length;
+        window.addEventListener("hashchange", function () {
+            state = hashToState(location.hash);
+            renderView();
+        });
+        renderView();
     }
 
     // ── Render ───────────────────────────────────────────────
@@ -587,7 +634,6 @@
         });
 
         window.addEventListener("hashchange", function () {
-            state = hashToState(location.hash);
             syncControls();
             renderTable();
         });
@@ -597,6 +643,7 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         state = hashToState(location.hash);
+        initViewSwitch();
         // no-cache: nach einem Push sonst manchmal noch der alte Stand.
         fetch("models_cache.json", { cache: "no-cache" })
             .then(function (r) {
@@ -605,6 +652,7 @@
             })
             .then(function (raw) {
                 models = buildModels(raw);
+                document.getElementById("tab-count-daten").textContent = models.length;
                 populateFilters();
                 initControls();
                 renderTable();
