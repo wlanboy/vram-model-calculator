@@ -402,7 +402,7 @@ h1 {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
-    align-items: flex-end;
+    align-items: flex-start;
 }
 
 .control-group {
