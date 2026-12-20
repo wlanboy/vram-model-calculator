@@ -14,11 +14,11 @@ CAP_SYMBOLS = {"cap-yes": "✅", "cap-no": "❌", "cap-part": "◐"}
 
 
 class Node:
-    def __init__(self, tag, attrs=None, parent=None):
+    def __init__(self, tag, attrs=None, parent: "Node | None" = None):
         self.tag = tag
         self.attrs = dict(attrs or [])
         self.parent = parent
-        self.children = []  # Node or str
+        self.children: list["Node | str"] = []
 
     @property
     def classes(self):
@@ -42,7 +42,7 @@ class TreeBuilder(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.root = Node("root")
-        self.cur = self.root
+        self.cur: Node = self.root
 
     def handle_starttag(self, tag, attrs):
         node = Node(tag, attrs, self.cur)
@@ -56,8 +56,10 @@ class TreeBuilder(HTMLParser):
     def handle_endtag(self, tag):
         node = self.cur
         while node is not self.root and node.tag != tag:
+            if node.parent is None:
+                return
             node = node.parent
-        if node is not self.root:
+        if node is not self.root and node.parent is not None:
             self.cur = node.parent
 
     def handle_data(self, data):
