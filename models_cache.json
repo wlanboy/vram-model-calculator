@@ -697,7 +697,7 @@
     "K2-Horizon-7B-GGUF/K2-Horizon-7B-Q4_K_M.gguf": {
         "type": "llm",
         "arch": "k2-horizon",
-        "name": "0002500",
+        "name": "k2",
         "size_label": "9.0B",
         "parameter_count": null,
         "mcp": true,
