@@ -22,7 +22,7 @@
       <h1>NVIDIA Nemotron</h1>
     </div>
   </div>
-  <p class="subtitle">NVIDIA · NVIDIA Nemotron Open Model License (Nano, Super) bzw. OpenMDW-1.1 (Ultra, Bolt, Dory) · Hybrid Mamba-2 + Transformer, ab Nemotron 3 mit MoE · bis 1 Mio. Token Kontext · Reasoning schaltbar</p>
+  <p class="subtitle">NVIDIA · NVIDIA Nemotron Open Model License (Nano, Super) bzw. OpenMDW-1.1 (Ultra, Bolt, Dory, Decision) · Hybrid Mamba-2 + Transformer, ab Nemotron 3 mit MoE · bis 1 Mio. Token Kontext · Reasoning schaltbar · Stand Dezember 2026</p>
   <div class="family-tags">
     <span class="badge badge-arch">nemotron_h</span>
     <span class="badge badge-moe">nemotron_h_moe</span>
@@ -175,6 +175,22 @@
     <div class="spec-row"><span class="spec-label">Training</span><span class="spec-value">6 T Token (die ersten ~4,5 T in NVFP4)</span></div>
     <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">16.10.2026</span></div>
     <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">OpenMDW-1.1</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">Dense</span>
+      <span class="spec-card-title">Nemotron 3.5 Decision 8B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter</span><span class="spec-value">8,49 B</span></div>
+    <div class="spec-row"><span class="spec-label">Architektur</span><span class="spec-value">Ministral-3-Dense-Transformer mit bidirektionaler Attention (<code>NemotronForDecision</code>), kein Chat-Modell</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">34 (config.json)</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">32 Heads / 8 KV-Heads (GQA), head_dim 128</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">131.072 Token Eingabe (config.json: 262.144 Positionen)</span></div>
+    <div class="spec-row"><span class="spec-label">Aufgabe</span><span class="spec-value">Bewertet vorgegebene Optionen in einem Forward-Pass (Tool-/Modellauswahl, Triage, Gating); Eingabe Text und JSON</span></div>
+    <div class="spec-row"><span class="spec-label">Checkpoints</span><span class="spec-value">BF16 (~17 GB), NVFP4 (~7,1 GB, Blackwell); GGUF bisher nur von der Community (z. B. Q4_K_M ~5,2 GB, braucht ein aktuelles llama.cpp)</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">15.12.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">OpenMDW-1.1 (Basis Ministral-3-8B: Apache 2.0)</span></div>
   </div>
 
 </div>
@@ -401,7 +417,8 @@
   <strong>MoE-Effizienz:</strong> Das Gewicht von 30B-A3B (19–25 GB je nach Quant) muss komplett in VRAM oder RAM liegen, gerechnet werden aber nur ~3,5 B Parameter pro Token. Mit <code>--n-cpu-moe</code> lassen sich die Experten in den RAM auslagern, während Mamba-, Attention- und geteilte Teile auf der GPU bleiben.
   <strong>Elastic:</strong> Nemotron Labs 3 Elastic bündelt 12B, 23B und 30B in einem Checkpoint. Offiziell von NVIDIA existiert der 30B-A3B-Checkpoint in BF16, FP8 und NVFP4. Das lokal gecachte 12B-A2B stammt von einem Community-Extrakt mit imatrix-Quants (mradermacher, i1) und ist nicht von NVIDIA getestet. Die Angabe „A2B“ steht nur im Community-Namen.
   <strong>Reasoning:</strong> Bei Nano, Super, Ultra und Bolt ist Thinking über <code>enable_thinking</code> im Chat-Template schaltbar und standardmäßig aktiv. Super und Ultra bieten zusätzlich Low- bzw. Medium-Effort-Modi und ein Token-Budget für die Reasoning-Spur. Für Tool-Calling empfiehlt NVIDIA Temperature 0,6, für Reasoning 1,0 (jeweils top_p 0,95). Der vLLM-Tool-Parser ist <code>qwen3_coder</code>.
-  <strong>Lizenz:</strong> Nano, Super und die kleinen Nemotron-3-Modelle stehen unter der NVIDIA Nemotron Open Model License (kommerziell erlaubt). Ultra, Bolt und Dory verwenden OpenMDW-1.1. Die Lizenz des Elastic- und des Omni-Checkpoints wurde nicht geprüft.
+  <strong>Lizenz:</strong> Nano, Super und die kleinen Nemotron-3-Modelle stehen unter der NVIDIA Nemotron Open Model License (kommerziell erlaubt). Ultra, Bolt, Dory und Decision verwenden OpenMDW-1.1. Die Lizenz des Elastic- und des Omni-Checkpoints wurde nicht geprüft.
+  <strong>Nemotron 4:</strong> NVIDIA hat die Familie am 01.12.2026 angekündigt (GTC Washington). Nemotron 4 Super soll Anfang 2027 erscheinen, Ultra und Lightning folgen später. Parameterzahlen, Kontext und Lizenz sind noch nicht veröffentlicht, daher gibt es auf dieser Seite noch keine Einträge.
   <strong>Nicht auf dieser Seite:</strong> Die älteren Llama-Nemotron-Modelle (Llama-Basis) und die Nemotron-Nano-9B-v2-Reihe. Die Nano 4B stammt aus dem 9B-v2, die Seite listet ihn aber nicht.
   <strong>Quellen:</strong> Architektur und Quant-Größen von Nano 30B-A3B (Q3_K_L), Nano 4B, Elastic 12B-A2B, Bolt E4B und Dory1.0-4B stammen aus lokal gecachten GGUF-Headern (<code>models_cache.json</code>). Layer, Parameter, Kontext, Lizenz und Release-Daten stammen aus den Hugging-Face-Modellkarten von NVIDIA (Nano 30B-A3B, Nano 4B, Super, Ultra, Bolt) sowie aus Suchergebnissen für Elastic, Omni und Dory (Dory: arXiv-Paper und Drittberichte). Größen von Super und Ultra sind aus der Parameterzahl bei 4 Bit geschätzt, weil keine GGUF-Dateien geprüft wurden.
 </div>

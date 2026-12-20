@@ -1,6 +1,6 @@
 # Gemma 4
 
-*Google DeepMind · Release 31.03.2026 (12B: 03.06.2026) · Apache 2.0 · Trainings-Cutoff Januar 2025 · 140+ Sprachen · 262k Vokabular*
+*Google DeepMind · Release 31.03.2026 (12B: 03.06.2026) · Apache 2.0 · Trainings-Cutoff Januar 2025 · 140+ Sprachen · 262k Vokabular · Stand Dezember 2026*
 
 **Merkmale:** gemma4 · Apache 2.0 · Multimodal · Thinking Mode · Function Calling · Hybrid Attention
 
@@ -225,4 +225,4 @@ Die Werte sind wie im VRAM-Rechner gerechnet. Sie enthalten 18,3 GB Gewichte, de
 >  · Vision-Token-Budget: 280 Tokens/Bild als Standard, für OCR und Texterkennung empfehlen sich 560–1120 Tokens pro Bild.  
 >  · vLLM unterstützt neben NVIDIA CUDA auch AMD ROCm (MI300X/MI325X/MI350X/MI355X), Google Cloud TPUs und Intel Xeon 6 CPUs.  
 >  · Lizenz: Apache 2.0 für alle Gemma-4-Modelle inkl. EmbeddingGemma 2. Frühere Gemma-Generationen standen unter den eigenen Gemma Terms of Use.  
->  · Stand 20.12.2026: kein Gemma 4.x oder Gemma 5 angekündigt. MedGemma 2 (03.12.2026) ist der erste Ableger auf Gemma-4-Basis, als 26B-MoE (4B aktiv) und E4B, mit eigener Health-Lizenz (HAI-DEF) statt Apache 2.0. ShieldGemma, FunctionGemma, T5Gemma, TranslateGemma und VaultGemma basieren weiterhin auf Gemma 3.
+>  · Stand Dezember 2026: kein Gemma 4.x oder Gemma 5 angekündigt. MedGemma 2 (03.12.2026) ist der erste Ableger auf Gemma-4-Basis, als 26B-MoE (4B aktiv) und E4B, mit eigener Health-Lizenz (HAI-DEF) statt Apache 2.0. ShieldGemma, FunctionGemma, T5Gemma, TranslateGemma und VaultGemma basieren weiterhin auf Gemma 3.

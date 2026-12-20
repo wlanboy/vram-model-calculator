@@ -1,6 +1,6 @@
 # LFM (Liquid Foundation Models)
 
-*Liquid AI · LFM Open License v1.0 (frei bis 10 Mio. USD Jahresumsatz) · Hybrid-Architektur (Conv + GQA, ab LFM3 zusätzlich Sliding-Window-Attention) · 32k–256k Kontext · Edge/On-Device-Fokus*
+*Liquid AI · LFM Open License v1.0 (frei bis 10 Mio. USD Jahresumsatz) · Hybrid-Architektur (Conv + GQA, ab LFM3 zusätzlich Sliding-Window-Attention) · 32k–256k Kontext · Edge/On-Device-Fokus · Stand Dezember 2026*
 
 **Merkmale:** lfm2 · lfm2moe · lfm3 · Thinking Mode · Function Calling / MCP · Vision · Audio · Omni · Decision (d1) · Embedding / ColBERT / Encoder
 

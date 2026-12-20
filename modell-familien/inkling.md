@@ -56,6 +56,15 @@
 - **Veröffentlicht:** 20. November 2026
 - **Lizenz:** Apache 2.0
 
+### Inkling 2 Mini Base 26.4B-A3.4B (MoE 8/128, Looped Layers, Base)
+
+- **Aktive Parameter:** 3,4 B (~5,4 B effektiv pro Token durch 3 Durchläufe)
+- **Parameter gesamt:** 26,4 B
+- **Besonderheit:** Base-Checkpoint ohne Post-Training, Grundlage von Inkling 2 Mini; gleiche Architektur; für Fine-Tuning und Forschung, nicht für Chat; beschnitten und per Distillation aus einem größeren internen Base-Modell nachtrainiert
+- **Gewichte:** HF: thinkingmachines/Inkling-2-Mini-Base (auch auf Tinker)
+- **Veröffentlicht:** 11. Dezember 2026
+- **Lizenz:** Apache 2.0
+
 ## VRAM-Kompatibilität (Q4-Quantisierung)
 
 | Modell | Typ | VRAM Q4 | 6 GB VRAM (z. B. NVIDIA A2000) | 12 GB VRAM (z. B. RTX 3060 Ti) | 16 GB VRAM (z. B. RTX 4060 Ti) | 24 GB VRAM (z. B. Intel Arc Pro B60) | CPU · 16 GB RAM (z. B. Ryzen 7 (AM4)) |
@@ -112,5 +121,6 @@
 >  · Inkling 2 Mini wiederholt die mittleren 12 von 24 Layern dreimal. Das spart Parameter, nicht aber Rechenzeit: pro Token wirken ~5,4 B Parameter statt 3,4 B. Alle 26,4 B müssen im Speicher liegen.  
 >  · Bei MoE-Modellen müssen alle Experten im Speicher liegen. Die großen Inkling-Modelle brauchen auch mit 12 bis 41 B aktiven Parametern mehrere hundert GB.  
 >  · Das Reasoning lässt sich bei Mini nicht vollständig abschalten und kann in Schleifen laufen. Die Modellkarte rät zu Limits für Ausgabe-Token und Agent-Turns.  
+>  · Inkling Interaction (17. Dezember 2026, Inkling-2-Familie, ~410 B gesamt / 11,6 B aktiv, Echtzeit-Voice/Video) erscheint nur über Warteliste und Partner-Zugang, ohne offene Gewichte, und fehlt deshalb in den Tabellen. Inkling 2 Mini Base ist ein Base-Checkpoint ohne Chat-Training und steht nicht in den Tabellen.  
 >  · Apache 2.0 gilt für alle Inkling-Modelle. Offen sind die Gewichte, nicht Trainingsdaten oder Trainingsprozess. Die Benchmarks stammen vom Hersteller (z. B. Inkling 2 Mini: 79,2 % SWE-bench Verified, bash only).  
 >  · Die Angaben stammen aus der Ankündigung, den Hugging-Face-Modellkarten und Sekundärquellen und sind nicht aus den Gewichten verifiziert. Zu Inkling-Small liegt nur wenig vor; Kontext und Architektur sind dort „n/s“ (nicht angegeben).

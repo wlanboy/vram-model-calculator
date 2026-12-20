@@ -112,6 +112,21 @@
     <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Apache 2.0</span></div>
   </div>
 
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE 8/128</span>
+      <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Looped Layers</span>
+      <span class="badge" style="background:rgba(139,148,158,0.15);color:var(--text-muted)">Base</span>
+      <span class="spec-card-title">Inkling 2 Mini Base 26.4B-A3.4B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">3,4 B (~5,4 B effektiv pro Token durch 3 Durchläufe)</span></div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">26,4 B</span></div>
+    <div class="spec-row"><span class="spec-label">Besonderheit</span><span class="spec-value">Base-Checkpoint ohne Post-Training, Grundlage von Inkling 2 Mini; gleiche Architektur; für Fine-Tuning und Forschung, nicht für Chat; beschnitten und per Distillation aus einem größeren internen Base-Modell nachtrainiert</span></div>
+    <div class="spec-row"><span class="spec-label">Gewichte</span><span class="spec-value">HF: thinkingmachines/Inkling-2-Mini-Base (auch auf Tinker)</span></div>
+    <div class="spec-row"><span class="spec-label">Veröffentlicht</span><span class="spec-value">11. Dezember 2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Apache 2.0</span></div>
+  </div>
+
 </div>
 
 <h2 class="section-title">VRAM-Kompatibilität (Q4-Quantisierung)</h2>
@@ -360,6 +375,7 @@
   · Inkling 2 Mini wiederholt die mittleren 12 von 24 Layern dreimal. Das spart Parameter, nicht aber Rechenzeit: pro Token wirken ~5,4 B Parameter statt 3,4 B. Alle 26,4 B müssen im Speicher liegen.<br>
   · Bei MoE-Modellen müssen alle Experten im Speicher liegen. Die großen Inkling-Modelle brauchen auch mit 12 bis 41 B aktiven Parametern mehrere hundert GB.<br>
   · Das Reasoning lässt sich bei Mini nicht vollständig abschalten und kann in Schleifen laufen. Die Modellkarte rät zu Limits für Ausgabe-Token und Agent-Turns.<br>
+  · Inkling Interaction (17. Dezember 2026, Inkling-2-Familie, ~410 B gesamt / 11,6 B aktiv, Echtzeit-Voice/Video) erscheint nur über Warteliste und Partner-Zugang, ohne offene Gewichte, und fehlt deshalb in den Tabellen. Inkling 2 Mini Base ist ein Base-Checkpoint ohne Chat-Training und steht nicht in den Tabellen.<br>
   · Apache 2.0 gilt für alle Inkling-Modelle. Offen sind die Gewichte, nicht Trainingsdaten oder Trainingsprozess. Die Benchmarks stammen vom Hersteller (z. B. Inkling 2 Mini: 79,2 % SWE-bench Verified, bash only).<br>
   · Die Angaben stammen aus der Ankündigung, den Hugging-Face-Modellkarten und Sekundärquellen und sind nicht aus den Gewichten verifiziert. Zu Inkling-Small liegt nur wenig vor; Kontext und Architektur sind dort „n/s“ (nicht angegeben).
 </div>

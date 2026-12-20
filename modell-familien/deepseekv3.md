@@ -1,6 +1,6 @@
 # DeepSeek V3 & V4 (inkl. R1)
 
-*DeepSeek AI · MoE (V3: 8/256 · V4: 6/256–384) & Dense Distilled · 128k–1M Kontext · 129k Vokabular · MIT-Lizenz*
+*DeepSeek AI · MoE (V3: 8/256 · V4: 6/256–384) & Dense Distilled · 128k–1M Kontext · 129k Vokabular · MIT-Lizenz · Stand Dezember 2026*
 
 **Merkmale:** MoE 8/256 · MoE 6/384 · Distilled Dense · Thinking / Reasoning · Function Calling · MLA / DSA / CSA+HCA · 1M Kontext (V4) · Vision (V4.1) · Enterprise / API
 
@@ -60,7 +60,7 @@
 - **Veröffentlicht:** 13. Aug. 2026
 - **Lizenz:** MIT
 
-### DeepSeek V4.1-Flash / -1017 (MoE 6/384)
+### DeepSeek V4.1-Flash / -1017 / -1214 (MoE 6/384)
 
 - **Aktive Parameter:** 8 B (Prefill) / 16 B (Decode)
 - **Parameter gesamt:** 552 B Backbone + 196 B Engram
@@ -70,8 +70,8 @@
 - **Kontextfenster:** 1M Token
 - **Vokabular:** 129.280
 - **Attention:** CSA2, FP4-KV (~890 Byte/Token)
-- **Besonderheit:** Nativ multimodal (Bild + Text); Reasoning-Effort 1–100
-- **Veröffentlicht:** 10. Sep. 2026 · Update 1017: 17. Okt. 2026
+- **Besonderheit:** Nativ multimodal (Bild + Text); Reasoning-Effort 1–100; 1214: paralleles Tool Calling
+- **Veröffentlicht:** 10. Sep. 2026 · Update 1017: 17. Okt. 2026 · Update 1214: 14. Dez. 2026
 - **Lizenz:** MIT
 
 ## Architektur & Parameter — V3 / R1 (671 B)
@@ -250,7 +250,7 @@
 | Modell | Typ | VRAM Q4 | 6 GB VRAM (z. B. NVIDIA A2000) | 12 GB VRAM (z. B. RTX 3060 Ti) | 16 GB VRAM (z. B. RTX 4060 Ti) | 24 GB VRAM (z. B. Intel Arc Pro B60) | CPU · 16 GB RAM (z. B. Ryzen 7 (AM4)) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DeepSeek V4-Flash / -0731 (284 B) | MoE 6/256 | ~155 GB | **Nicht möglich**: ~26× größer als VRAM | **Nicht möglich**: ~13× größer als VRAM | **Nicht möglich**: ~10× größer als VRAM | **Nur mit Experten-Offload**: ~6× größer als VRAM; mit 96–128 GB RAM ab UD-IQ1_S (~83 GB) lauffähig | **Nicht möglich**: Kleinste Quant (UD-IQ1_S) = 83 GB RAM |
-| DeepSeek V4.1-Flash-1017 (552 B + Engram) | MoE 6/384 | ~500 GB<br>~298 GB ohne Engram | **Nicht möglich**: ~50× größer als VRAM (ohne Engram) | **Nicht möglich**: ~25× größer als VRAM (ohne Engram) | **Nicht möglich**: ~19× größer als VRAM (ohne Engram) | **Nicht möglich**: ~12× größer als VRAM; UD-IQ1_S braucht ~122 GB RAM + VRAM | **Nicht möglich**: Kleinste Quant (UD-IQ1_S) = ~122 GB RAM, Engram auf SSD |
+| DeepSeek V4.1-Flash-1017 / -1214 (552 B + Engram) | MoE 6/384 | ~500 GB<br>~298 GB ohne Engram | **Nicht möglich**: ~50× größer als VRAM (ohne Engram) | **Nicht möglich**: ~25× größer als VRAM (ohne Engram) | **Nicht möglich**: ~19× größer als VRAM (ohne Engram) | **Nicht möglich**: ~12× größer als VRAM; UD-IQ1_S braucht ~122 GB RAM + VRAM | **Nicht möglich**: Kleinste Quant (UD-IQ1_S) = ~122 GB RAM, Engram auf SSD |
 | DeepSeek V4-Pro / -0813 (1,6 T) | MoE 6/384 | ~850 GB | **Nicht möglich**: ~140× größer als VRAM | **Nicht möglich**: ~70× größer als VRAM | **Nicht möglich**: ~53× größer als VRAM | **Nicht möglich**: ~35× größer als VRAM | **Nicht möglich**: Kleinste Quant (Q2_K, Community) = ~574 GB RAM |
 | DeepSeek V3 (671 B) | MoE 8/256 | ~400 GB | **Nicht möglich**: ~65× größer als VRAM | **Nicht möglich**: ~33× größer als VRAM | **Nicht möglich**: ~25× größer als VRAM | **Nicht möglich**: ~17× größer als VRAM | **Nicht möglich**: Kleinste Quant (IQ1_S) = 130+ GB RAM |
 | DeepSeek V3 0324 (671 B) | MoE 8/256 | ~400 GB | **Nicht möglich**: ~65× größer als VRAM | **Nicht möglich**: ~33× größer als VRAM | **Nicht möglich**: ~25× größer als VRAM | **Nicht möglich**: ~17× größer als VRAM | **Nicht möglich**: Kleinste Quant (IQ1_S) = 130+ GB RAM |
@@ -279,7 +279,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DeepSeek V4-Flash / -0731 | ✅ | ✅ | ◐ (Schaltbar: Non-Think / High / Max) | ✅ | ✅ | 1M | Vollmodell |
 | DeepSeek V4-Pro / -0813 | ✅ | ✅ | ◐ (Schaltbar: Non-Think / High / Max) | ✅ | ✅ | 1M | Vollmodell |
-| DeepSeek V4.1-Flash / -1017 | ✅ | ✅ | ◐ (Reasoning-Effort 1–100) | ✅ | ✅ | 1M | Vollmodell · Vision |
+| DeepSeek V4.1-Flash / -1017 / -1214 | ✅ | ✅ | ◐ (Reasoning-Effort 1–100) | ✅ | ✅ | 1M | Vollmodell · Vision |
 | DeepSeek V3 | ✅ | ✅ | ❌ | ✅ | ✅ | 128k | Vollmodell |
 | DeepSeek V3 0324 | ✅ | ✅ | ❌ | ✅ | ✅ | 128k | Vollmodell |
 | DeepSeek V3.1 | ✅ | ✅ | ◐ (Hybrid: schaltbar) | ✅ | ✅ | 128k | Vollmodell |
@@ -313,7 +313,7 @@
 | GGUF · DSpark-Drafter | Q8_0 | +~11 GB | zusätzlich zum Hauptmodell | Spekulatives Decoding, laut Unsloth bis ~1,9× schneller |
 | FP4 + FP8 (offiziell) | — | ~160 GB | 4× GB300 (Beispiel aus der Modellkarte) | Referenz-Precision; vLLM/SGLang |
 
-## Quantisierungen — V4-Pro-0813 (1,6 T) und V4.1-Flash-1017
+## Quantisierungen — V4-Pro-0813 (1,6 T) und V4.1-Flash-1017 / -1214
 
 | Modell · Format | Variante | VRAM / RAM | Mindest-Hardware | Hinweis |
 | --- | --- | --- | --- | --- |
@@ -376,10 +376,10 @@
 
 ## Deployment
 
-### Vollmodell — Empfohlene Option (Stand Nov. 2026) (API)
+### Vollmodell — Empfohlene Option (Stand Dezember 2026) (API)
 
 - **Endpoint:** api.deepseek.com
-- **Flash (V4.1-Flash-1017):** deepseek-flash
+- **Flash (V4.1-Flash-1214):** deepseek-flash
 - **Pro (V4-Pro-0813):** deepseek-v4-pro
 - **Flash Input / Output:** $0,15 / $0,60 pro M Token
 - **Pro Input / Output:** $0,66 / $1,98 pro M Token
@@ -443,10 +443,10 @@
 >  · **V4-Flash** (284 B, 13 B aktiv) ist das erste DeepSeek-Vollmodell, das auf einer Workstation läuft: UD-IQ1_S (~83 GB) bis UD-IQ3_XXS (~104 GB) passen in 128 GB Unified RAM (Strix Halo, Mac) oder in 96–128 GB System-RAM plus GPU, wenn die Experten mit `--cpu-moe` im RAM bleiben. Allein mit 6–24 GB VRAM läuft das Modell nicht.  
 >  · V4 nutzt eine neue **Hybrid-Attention**: Compressed Sparse Attention (CSA, 4× komprimiert, mit Indexer) und Heavily Compressed Attention (HCA, 128× komprimiert) wechseln sich ab, dazu ein Sliding Window von 128 Token. Laut DeepSeek braucht V4-Pro bei 1M Kontext nur 10 % des KV-Caches von V3.2. Die KV-Werte in der V4-Tabelle oben sind aus der config.json abgeleitet (FP8 wie in vLLM, F16 doppelt) und nicht in llama.cpp gemessen.  
 >  · V4-Experten liegen im Original schon in FP4. Deshalb ist UD-Q8_K_XL (~162 GB) kaum größer als UD-Q4_K_XL (~155 GB); bei Q4 werden nur die übrigen ~4 % der Gewichte kleiner.  
->  · **V4.1-Flash** (Sep. 2026) ist eine neue Architektur: Causal Encoder-Decoder mit 40 Layern, CSA2, FP4-KV-Cache (~890 Byte/Token) und einer 196 B großen Engram-Tabelle (n-gram-Speicher). Die Engram-Tabelle kann per mmap auf der SSD bleiben, deshalb braucht UD-IQ1_S trotz 233 GB Datei nur ~122 GB RAM. Ein V4.1-Pro gibt es bisher nicht.  
->  · llama.cpp: V4 läuft im Mainline-Build ab b9840 (GGUF-Architektur `deepseek4`), V4.1 ab b11870 (`deepseek41`). Für V4.1 sind noch mehrere Bugs offen (z. B. Vulkan mit Flash Attention, Prompt-Cache mit Engram). Unsloth verweist für die MXFP8-Engram-Quants (UD-Q3_K_XL und größer) auf einen Build aus PR #30817.  
+>  · **V4.1-Flash** (Sep. 2026) ist eine neue Architektur: Causal Encoder-Decoder mit 40 Layern, CSA2, FP4-KV-Cache (~890 Byte/Token) und einer 196 B großen Engram-Tabelle (n-gram-Speicher). Die Engram-Tabelle kann per mmap auf der SSD bleiben, deshalb braucht UD-IQ1_S trotz 233 GB Datei nur ~122 GB RAM. Ein V4.1-Pro gibt es bisher nicht (Stand Dezember 2026). V4.1-Flash-1214 ist laut Modellkarte ein Update mit gleicher Architektur (config.json unverändert), MIT-Lizenz, Unsloth-GGUFs liegen seit 14.12.2026 vor.  
+>  · llama.cpp: V4 läuft im Mainline-Build ab b9840 (GGUF-Architektur `deepseek4`), V4.1 ab b11870 (`deepseek41`). Für V4.1 sind noch mehrere Bugs offen (z. B. Vulkan mit Flash Attention, Prompt-Cache mit Engram, Issue #34913 zu einer zu kurzen letzten Ubatch). Laut Unsloth-Modellkarte zu V4.1-Flash-1214 lädt Q8_0 im Mainline-llama.cpp, UD-Q8_K_XL (MXFP8) nur in Unsloths eigenem Build. PR #30817, auf den Unsloth früher verwies, ist geschlossen (nicht gemergt).  
 >  · V4-Flash-Vision-Exp (Aug. 2026) ist ein experimentelles Vision-Modell auf V4-Flash-Basis mit gleicher GGUF-Größe plus ~1 GB mmproj. In der API ist es seit 10.09.2026 durch V4.1-Flash ersetzt.  
->  · API: `deepseek-chat` und `deepseek-reasoner` sind seit 24.07.2026 abgeschaltet. `deepseek-v4-flash` wird auf V4.1-Flash umgeleitet, `deepseek-v4-pro` bleibt mit V4-Pro-0813 erhalten.  
+>  · API: `deepseek-chat` und `deepseek-reasoner` sind seit 24.07.2026 abgeschaltet. `deepseek-v4-flash` wird auf V4.1-Flash umgeleitet (seit 14.12.2026 ist das V4.1-Flash-1214, ebenso hinter `deepseek-flash`), `deepseek-v4-pro` bleibt mit V4-Pro-0813 erhalten.  
 >  · Community-Distills wie „DeepSeek-V4-Pro-Qwen3.5-4B“ stammen nicht von DeepSeek. Offizielle V4-Distills gibt es nicht.  
 >  · Die **Distilled-Modelle** (1.5B bis 32B) sind hingegen vollständig Consumer-tauglich — sie beherrschen Thinking/Reasoning auf Niveau, das deutlich über ihren Parameterzahlen liegt, weil das Verhalten direkt aus R1 (671 B) destilliert wurde.  
 >  · Die aktiven Parameter der Vollmodelle betragen nur 37 B pro Forward-Pass (MoE-Routing) — bei ausreichend VRAM ermöglicht das eine vergleichsweise hohe Inferenzgeschwindigkeit trotz 671 B Gesamtparameter.  
