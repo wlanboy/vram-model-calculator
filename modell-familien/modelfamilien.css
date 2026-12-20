@@ -2,51 +2,120 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.82rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.8rem;
+    font-weight: 600;
     color: var(--text-muted);
     text-decoration: none;
-    margin-bottom: 1.25rem;
-    transition: color 0.15s;
+    margin-bottom: 1rem;
+    transition: color 0.15s, border-color 0.15s, transform 0.15s;
 }
-.nav-back:hover { color: var(--accent); }
+.nav-back:hover,
+.nav-back:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    transform: translateX(-2px);
+    outline: none;
+}
 
+/* Kopf im Look des Hero der Startseite */
 .family-header {
-    margin-bottom: 1.5rem;
+    position: relative;
+    margin-bottom: 1.75rem;
+    padding: 1.75rem 2rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(88, 166, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(163, 113, 247, 0.14), transparent 50%),
+        linear-gradient(rgba(48, 54, 61, 0.35) 1px, transparent 1px) 0 0 / 100% 24px,
+        var(--surface);
+    overflow: hidden;
 }
-.family-header h1 { font-size: 1.6rem; margin-bottom: 0.2rem; }
-.family-tags { display: flex; gap: 0.5rem; margin-top: 0.6rem; flex-wrap: wrap; }
+.family-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.4rem;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.family-header .subtitle {
+    max-width: 90ch;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+.family-tags { display: flex; gap: 0.5rem; margin-top: 0.9rem; flex-wrap: wrap; }
+.family-tags .badge { padding: 0.25rem 0.7rem; font-size: 0.74rem; }
 
 .section-title {
-    font-size: 0.95rem;
-    font-weight: 600;
-    margin: 1.5rem 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 2rem 0 0.9rem;
     color: var(--text);
     border-bottom: 1px solid var(--border);
-    padding-bottom: 0.4rem;
+    padding-bottom: 0.5rem;
+}
+.section-title::before {
+    content: "";
+    width: 4px;
+    height: 1.1em;
+    border-radius: 2px;
+    background: var(--gradient);
+    flex-shrink: 0;
 }
 
 .spec-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    gap: 0.75rem;
+    gap: 1rem;
     margin-bottom: 0.5rem;
 }
 .spec-card {
+    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    overflow: hidden;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s, box-shadow 0.15s;
 }
+.spec-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--gradient);
+    opacity: 0.55;
+    transition: opacity 0.15s;
+}
+.spec-card:hover {
+    border-color: var(--accent);
+    background: var(--surface-2);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+}
+.spec-card:hover::before { opacity: 1; }
 .spec-card-header {
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.7rem;
     flex-wrap: wrap;
 }
 .spec-card-title {
-    font-weight: 600;
-    font-size: 0.88rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent);
     overflow-wrap: break-word;
     min-width: 0;
 }
@@ -98,7 +167,8 @@ th.gpu-head small { display: block; font-weight: 400; opacity: 0.65; margin-top:
 .note-box {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-left: 3px solid var(--violet);
+    border-radius: 8px;
     padding: 0.75rem 1rem;
     margin-top: 1.25rem;
     font-size: 0.76rem;
@@ -106,3 +176,17 @@ th.gpu-head small { display: block; font-weight: 400; opacity: 0.65; margin-top:
     line-height: 1.7;
 }
 .note-box strong { color: var(--text); }
+
+@media (max-width: 640px) {
+    .family-header { padding: 1.25rem 1.1rem; }
+    .family-header h1 { font-size: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spec-card, .nav-back { transition: none; }
+    .spec-card:hover, .nav-back:hover { transform: none; }
+}
+
+.family-header .hero-brand { margin-bottom: 0.75rem; }
+.family-header .hero-logo { width: 48px; height: 48px; }
+.family-header .hero-brand h1 { margin: 0; }
