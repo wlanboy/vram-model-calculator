@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="nav-label" content="NVIDIA Nemotron">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NVIDIA Nemotron – Modell-Übersicht</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="modelfamilien.css">
+</head>
+<body>
+<div class="container">
+
+<a class="nav-back" href="../index.html">← VRAM Calculator</a>
+
+<div class="family-header">
+  <h1>NVIDIA Nemotron</h1>
+  <p class="subtitle">NVIDIA · NVIDIA Nemotron Open Model License (Nano, Super) bzw. OpenMDW-1.1 (Ultra, Bolt, Dory) · Hybrid Mamba-2 + Transformer, ab Nemotron 3 mit MoE · bis 1 Mio. Token Kontext · Reasoning schaltbar</p>
+  <div class="family-tags">
+    <span class="badge badge-arch">nemotron_h</span>
+    <span class="badge badge-moe">nemotron_h_moe</span>
+    <span class="badge badge-arch">gemma4 (Bolt)</span>
+    <span class="badge badge-arch">dory (Looped)</span>
+    <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Thinking Mode</span>
+    <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Function Calling</span>
+    <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Omni (Text · Bild · Video · Audio)</span>
+  </div>
+</div>
+
+<h2 class="section-title">Nemotron 3: Architektur &amp; Parameter</h2>
+<div class="spec-grid">
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE</span>
+      <span class="spec-card-title">Nemotron 3 Nano 30B-A3B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">~30 B (Dateiliste auf Hugging Face: 32 B)</span></div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">~3,5 B</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">52 (23 Mamba-2 · 23 MoE · 6 Attention)</span></div>
+    <div class="spec-row"><span class="spec-label">Experten</span><span class="spec-value">6 aktiv / 128 geroutete, dazu 1 geteilter</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">GQA, 2 KV-Heads, head_dim 128</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1 Mio. Token (Standard-Konfiguration 256k)</span></div>
+    <div class="spec-row"><span class="spec-label">KV-Cache (f16)</span><span class="spec-value">6 KiB/Token → 0,75 GB @128k · 1,5 GB @256k · 6 GB @1M</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">15.12.2025</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">NVIDIA Nemotron Open Model License (kommerziell erlaubt)</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE</span>
+      <span class="spec-card-title">Nemotron 3 Super 120B-A12B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">120 B (HF-Dateiliste: 124 B)</span></div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">12 B</span></div>
+    <div class="spec-row"><span class="spec-label">Architektur</span><span class="spec-value">Hybrid Mamba-2 + LatentMoE + Attention, Multi-Token-Prediction (MTP)</span></div>
+    <div class="spec-row"><span class="spec-label">LatentMoE</span><span class="spec-value">Token wird fürs Expert-Routing in einen kleineren latenten Raum projiziert</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1 Mio. Token (Standard-Konfiguration 256k)</span></div>
+    <div class="spec-row"><span class="spec-label">Training</span><span class="spec-value">Pretraining in NVFP4</span></div>
+    <div class="spec-row"><span class="spec-label">Hardware (BF16)</span><span class="spec-value">mindestens 8× H100 80 GB; NVFP4-Variante für eine B200 oder DGX Spark</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">11.03.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">NVIDIA Nemotron Open Model License</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE</span>
+      <span class="spec-card-title">Nemotron 3 Ultra 550B-A55B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">550 B</span></div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">55 B</span></div>
+    <div class="spec-row"><span class="spec-label">Architektur</span><span class="spec-value">Hybrid Mamba-2 + LatentMoE + Attention, MTP</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1 Mio. Token (vLLM/SGLang-Standard 256k)</span></div>
+    <div class="spec-row"><span class="spec-label">Format</span><span class="spec-value">NVFP4-Checkpoint (Safetensors); GGUF nicht geprüft</span></div>
+    <div class="spec-row"><span class="spec-label">Hardware (Minimum)</span><span class="spec-value">4× B200/GB200/B300/GB300 oder 8× H100</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">04.06.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">OpenMDW-1.1 (kommerziell und nicht-kommerziell erlaubt)</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE</span>
+      <span class="spec-card-title">Nemotron 3 Nano Omni 30B-A3B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter</span><span class="spec-value">30 B gesamt, ~3 B aktiv</span></div>
+    <div class="spec-row"><span class="spec-label">Basis</span><span class="spec-value">Nano-30B-A3B-Hybrid (Mamba-Transformer-MoE)</span></div>
+    <div class="spec-row"><span class="spec-label">Encoder</span><span class="spec-value">Vision: C-RADIOv4-H mit Conv3D und Efficient Video Sampling · Audio: Parakeet</span></div>
+    <div class="spec-row"><span class="spec-label">Eingabe</span><span class="spec-value">Text · Bild · Video · Audio · Dokumente · GUI-Screenshots</span></div>
+    <div class="spec-row"><span class="spec-label">Ausgabe</span><span class="spec-value">Text</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">256k Token</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">28.04.2026 (BF16, FP8, NVFP4)</span></div>
+    <div class="spec-row"><span class="spec-label">GGUF</span><span class="spec-value">nicht geprüft</span></div>
+  </div>
+
+</div>
+
+<h2 class="section-title">Kleine Varianten &amp; Nemotron Labs</h2>
+<div class="spec-grid">
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">Dense</span>
+      <span class="spec-card-title">Nemotron 3 Nano 4B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">3,97 B</span></div>
+    <div class="spec-row"><span class="spec-label">Architektur</span><span class="spec-value">Hybrid Mamba-2 + MLP + Attention (nemotron_h)</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">42 (21 Mamba-2 · 17 MLP · 4 Attention)</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">40 Heads / 8 KV-Heads (GQA), head_dim 128</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">262k Token (GGUF-Header: 1 Mio.)</span></div>
+    <div class="spec-row"><span class="spec-label">KV-Cache (f16)</span><span class="spec-value">16 KiB/Token → 2 GB @128k · 4 GB @262k; dazu ~81 MB Mamba-State</span></div>
+    <div class="spec-row"><span class="spec-label">Herkunft</span><span class="spec-value">Komprimiert aus Nemotron-Nano-9B-v2 mit dem Nemotron-Elastic-Framework</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">16.03.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">NVIDIA Nemotron Open Model License</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE</span>
+      <span class="spec-card-title">Nemotron Labs 3 Elastic 30B-A3B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Konzept</span><span class="spec-value">Ein Checkpoint mit drei verschachtelten Größen: 30 B, 23 B und 12 B (geteilter Parameterraum)</span></div>
+    <div class="spec-row"><span class="spec-label">Architektur</span><span class="spec-value">Mamba-2-Transformer-Hybrid-MoE, 52 Layer</span></div>
+    <div class="spec-row"><span class="spec-label">Checkpoints</span><span class="spec-value">BF16 (58,9 GB), FP8, NVFP4 (per Quantization-Aware Distillation)</span></div>
+    <div class="spec-row"><span class="spec-label">Extraktion</span><span class="spec-value">23B und 12B lassen sich zero-shot aus dem Checkpoint herausschneiden</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">07.05.2026</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE</span>
+      <span class="spec-card-title">Elastic 12B-A2B (Community-Extrakt)</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Herkunft</span><span class="spec-value">12B-Teilmodell des Elastic-30B-A3B, von der Community extrahiert, nicht von NVIDIA veröffentlicht</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">52 (23 Mamba-2 · 6 Attention · Rest MoE)</span></div>
+    <div class="spec-row"><span class="spec-label">Experten</span><span class="spec-value">6 aktiv / 128 (n_ff 960)</span></div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">~2 B laut Namen, von NVIDIA nicht angegeben</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">32 Heads / 2 KV-Heads, head_dim 128</span></div>
+    <div class="spec-row"><span class="spec-label">KV-Cache (f16)</span><span class="spec-value">6 KiB/Token → 0,75 GB @128k</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">GGUF-Header: 1 Mio. Token</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">Dense</span>
+      <span class="spec-card-title">Nemotron 3.5 Bolt E4B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Basis</span><span class="spec-value">Gemma-4-E4B-it, von NVIDIA nachtrainiert (GGUF-Architektur <code>gemma4</code>)</span></div>
+    <div class="spec-row"><span class="spec-label">Parameter</span><span class="spec-value">8 B gesamt (4 B effektiv)</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">42, davon 35 Sliding-Window (Fenster 512)</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">64k Token</span></div>
+    <div class="spec-row"><span class="spec-label">KV-Cache (f16)</span><span class="spec-value">16 KiB/Token global → 1 GB @64k, dazu ~40 MB SWA-Anteil</span></div>
+    <div class="spec-row"><span class="spec-label">Modalitäten</span><span class="spec-value">Text · Thinking schaltbar · Tool Use (laut Karte kein Bild/Audio)</span></div>
+    <div class="spec-row"><span class="spec-label">Zusatz</span><span class="spec-value">DFlash-Draft-Modell für Speculative Decoding in llama.cpp (BF16-GGUF)</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">23.10.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">OpenMDW-1.1 (Gemma 4 selbst: Apache 2.0)</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">Dense</span>
+      <span class="spec-card-title">Nemotron Labs Dory1.0-4B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter</span><span class="spec-value">~4 B</span></div>
+    <div class="spec-row"><span class="spec-label">Architektur</span><span class="spec-value">Looped Normalized-GPT (GGUF-Kennung <code>dory</code>)</span></div>
+    <div class="spec-row"><span class="spec-label">Aufbau</span><span class="spec-value">8 Eingangs-Layer · 20-Layer-Block, der 1-, 2- oder 4-mal durchlaufen wird · 8 Ausgangs-Layer; Sliding-Window und Full Attention im Wechsel</span></div>
+    <div class="spec-row"><span class="spec-label">Rechenregler</span><span class="spec-value">Schleifenzahl zur Laufzeit; Standard 2. SWE-bench Verified (NVIDIA): 50,3 / 59,5 / 61,8 bei 1 / 2 / 4 Schleifen</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">256k Token, nur Englisch</span></div>
+    <div class="spec-row"><span class="spec-label">Training</span><span class="spec-value">6 T Token (die ersten ~4,5 T in NVFP4)</span></div>
+    <div class="spec-row"><span class="spec-label">Release</span><span class="spec-value">16.10.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">OpenMDW-1.1</span></div>
+  </div>
+
+</div>
+
+<h2 class="section-title">VRAM-Kompatibilität (reale GGUF-Dateigrößen aus models_cache.json)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>Modell</th>
+  <th>Typ</th>
+  <th style="white-space:nowrap">Größe (Quant)</th>
+  <th class="gpu-head">6 GB VRAM<small>z. B. NVIDIA A2000</small></th>
+  <th class="gpu-head">12 GB VRAM<small>z. B. RTX 3060 Ti</small></th>
+  <th class="gpu-head">16 GB VRAM<small>z. B. RTX 4060 Ti</small></th>
+  <th class="gpu-head">24 GB VRAM<small>z. B. RTX 3090 / 4090</small></th>
+  <th class="gpu-head">CPU · 16 GB RAM<small>z. B. Ryzen 7 (AM4)</small></th>
+</tr></thead>
+<tbody>
+
+  <tr>
+    <td class="col-name">Nemotron 3 Nano 4B</td>
+    <td><span class="badge badge-arch">Dense</span></td>
+    <td class="col-mono">~2,64–2,92 GB (Q4_K_M / UD-Q4_K_XL)</td>
+    <td class="fit-detail fit-good"><strong>Komfortabel</strong><span>Q4_K_M plus 128k-KV (2 GB) ≈ 5 GB; 262k (4 GB) passt nicht mehr</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Voller 262k-Kontext mit Reserve</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Auch Q8_0 mit langem Kontext</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Kein sinnvoller Engpass mehr</span></td>
+    <td class="fit-detail fit-good"><strong>Sehr gut</strong><span>Klein genug für flotte CPU-Inferenz</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Nemotron Labs Dory1.0-4B</td>
+    <td><span class="badge badge-arch">Dense</span></td>
+    <td class="col-mono">~3,42 GB (Q5_K_M)</td>
+    <td class="fit-detail fit-good"><strong>Gut</strong><span>Gewichte 3,4 GB; Rest für Kontext. Der KV-Bedarf hängt von der Schleifenzahl ab (Schätzung)</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Viel Reserve für langen Kontext</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Kein Engpass</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Kein Engpass</span></td>
+    <td class="fit-detail fit-good"><strong>Gut nutzbar</strong><span>Jede Schleife kostet Rechenzeit; 4 Schleifen auf der CPU spürbar langsamer (Schätzung)</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Nemotron 3.5 Bolt E4B</td>
+    <td><span class="badge badge-arch">Dense</span></td>
+    <td class="col-mono">~5,76 GB (Q4_K_M)</td>
+    <td class="fit-detail fit-none"><strong>Nicht sinnvoll</strong><span>5,8 GB Gewichte plus ~0,5 GB Compute-Puffer füllen die Karte; kein Platz für Kontext</span></td>
+    <td class="fit-detail fit-good"><strong>Komfortabel</strong><span>Voller 64k-Kontext (~1 GB KV) passt mit Reserve</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Auch höhere Quants wie Q6_K oder Q8_0</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Platz für den DFlash-Drafter</span></td>
+    <td class="fit-detail fit-good"><strong>Gut nutzbar</strong><span>~4 B effektive Parameter halten das Tempo brauchbar</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Elastic 12B-A2B (Community)</td>
+    <td><span class="badge badge-moe">MoE 6/128</span></td>
+    <td class="col-mono">~8,07 GB (i1-Q4_K_S)</td>
+    <td class="fit-detail fit-none"><strong>Nicht vollständig</strong><span>Nur mit Experten-Offload in den RAM (<code>--n-cpu-moe</code>)</span></td>
+    <td class="fit-detail fit-good"><strong>Komfortabel</strong><span>8,1 GB plus 128k-KV (0,75 GB) und Compute-Puffer ≈ 9,2 GB</span></td>
+    <td class="fit-detail fit-good"><strong>Sehr komfortabel</strong><span>Platz für 256k oder ein höheres Quant</span></td>
+    <td class="fit-detail fit-good"><strong>Ultra-Leicht</strong><span>Q8_0 passt</span></td>
+    <td class="fit-detail fit-good"><strong>Gut nutzbar</strong><span>~9 GB belegt, nur ~2 B aktive Parameter (laut Namen) → brauchbares Tempo</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Nemotron 3 Nano 30B-A3B</td>
+    <td><span class="badge badge-moe">MoE 6/128</span></td>
+    <td class="col-mono">~19,3 GB (Q3_K_L)</td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Nur mit Experten-Offload; Mamba- und Attention-Teile bleiben in der GPU</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht vollständig</strong><span>Mit <code>--n-cpu-moe</code> und ~16 GB RAM für die Experten nutzbar</span></td>
+    <td class="fit-detail fit-tight"><strong>Nur mit Offload</strong><span>19,3 GB passen nicht; ein Teil der Experten muss in den RAM</span></td>
+    <td class="fit-detail fit-good"><strong>Knapp bis gut</strong><span>Q3_K_L plus 256k-KV (1,5 GB) und Puffer ≈ 21 GB; höhere Quants brauchen Offload</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>19,3 GB &gt; 16 GB RAM</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Nemotron 3 Super 120B-A12B</td>
+    <td><span class="badge badge-moe">MoE</span></td>
+    <td class="col-mono">~70–75 GB bei 4 Bit (Schätzung)</td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Weit über dem VRAM</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Weit über dem VRAM</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Weit über dem VRAM</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Auch mit Offload brauchbar erst ab ~96 GB RAM</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>RAM zu klein</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Nemotron 3 Ultra 550B-A55B</td>
+    <td><span class="badge badge-moe">MoE</span></td>
+    <td class="col-mono">~300+ GB bei 4 Bit (Schätzung)</td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Rechenzentrum-Klasse</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Rechenzentrum-Klasse</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Rechenzentrum-Klasse</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Rechenzentrum-Klasse</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Rechenzentrum-Klasse</span></td>
+  </tr>
+
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">Kontextfenster-Skalierung (nur KV-Cache, f16)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>Modell</th>
+  <th class="col-mono" style="text-align:center">4k Token</th>
+  <th class="col-mono" style="text-align:center">32k Token</th>
+  <th class="col-mono" style="text-align:center">256k Token</th>
+  <th class="col-mono" style="text-align:center">1 Mio. Token</th>
+  <th>Wachstumsverhalten</th>
+</tr></thead>
+<tbody>
+  <tr>
+    <td class="col-name">Nano 30B-A3B · Elastic 12B-A2B</td>
+    <td class="col-mono" style="text-align:center">+0,02 GB</td>
+    <td class="col-mono" style="text-align:center">+0,19 GB</td>
+    <td class="col-mono" style="text-align:center">+1,5 GB</td>
+    <td class="col-mono" style="text-align:center">+6 GB</td>
+    <td style="font-size:0.78rem;color:var(--green)">Sehr geringes Wachstum. Nur 6 von 52 Layern haben einen KV-Cache, mit je 2 KV-Heads. Der Mamba-State wächst nicht mit dem Kontext (~50 MB beim 12B).</td>
+  </tr>
+  <tr>
+    <td class="col-name">Nano 4B</td>
+    <td class="col-mono" style="text-align:center">+0,06 GB</td>
+    <td class="col-mono" style="text-align:center">+0,5 GB</td>
+    <td class="col-mono" style="text-align:center">+4 GB</td>
+    <td class="col-mono" style="text-align:center">n. v.</td>
+    <td style="font-size:0.78rem;color:var(--yellow)">Mittleres Wachstum. Nur 4 Attention-Layer, aber mit 8 KV-Heads. Pro Token ist der Cache damit fast dreimal so groß wie beim 30B. Das Modell ist für 262k freigegeben.</td>
+  </tr>
+  <tr>
+    <td class="col-name">Bolt E4B</td>
+    <td class="col-mono" style="text-align:center">+0,06 GB</td>
+    <td class="col-mono" style="text-align:center">+0,5 GB</td>
+    <td class="col-mono" style="text-align:center">n. v.</td>
+    <td class="col-mono" style="text-align:center">n. v.</td>
+    <td style="font-size:0.78rem;color:var(--yellow)">Mittleres Wachstum bis 64k (+1 GB). Die Sliding-Window-Layer halten nur 512 Token (~40 MB, konstant).</td>
+  </tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">Fähigkeiten &amp; Features</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>Modell</th>
+  <th class="cap-cell">Text</th>
+  <th class="cap-cell">Bild/Video/Audio</th>
+  <th class="cap-cell">Thinking</th>
+  <th class="cap-cell">Function Calling</th>
+  <th class="cap-cell">Hybrid / SSM</th>
+  <th style="white-space:nowrap">Kontext (offiziell)</th>
+</tr></thead>
+<tbody>
+  <tr>
+    <td class="col-name">Nano 30B-A3B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="col-mono">1M (Standard 256k)</td>
+  </tr>
+  <tr>
+    <td class="col-name">Nano Omni 30B-A3B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-part">?</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="col-mono">256k</td>
+  </tr>
+  <tr>
+    <td class="col-name">Nano 4B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="col-mono">262k</td>
+  </tr>
+  <tr>
+    <td class="col-name">Super 120B-A12B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-part">?</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="col-mono">1M (Standard 256k)</td>
+  </tr>
+  <tr>
+    <td class="col-name">Ultra 550B-A55B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-part">?</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="col-mono">1M (Standard 256k)</td>
+  </tr>
+  <tr>
+    <td class="col-name">Bolt E4B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="col-mono">64k</td>
+  </tr>
+  <tr>
+    <td class="col-name">Dory1.0-4B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="cap-cell cap-part">?</td>
+    <td class="cap-cell cap-part">?</td>
+    <td class="cap-cell cap-no">✗</td>
+    <td class="col-mono">256k</td>
+  </tr>
+</tbody>
+</table>
+</div>
+
+<div class="note-box">
+  <strong>Hybrid-Architektur:</strong> Nemotron 3 wechselt Mamba-2-Layer (Zustandsraummodell mit festem Zustand pro Layer) mit MoE- oder MLP-Layern ab und setzt nur wenige Attention-Layer ein. Beim 30B-A3B sind es 6 von 52, beim Nano 4B 4 von 42. Nur diese Layer brauchen einen mit dem Kontext wachsenden KV-Cache: 6 × 2 × 2 KV-Heads × 128 × 2 Byte = 6 KiB pro Token beim 30B und 12B, 4 × 2 × 8 × 128 × 2 Byte = 16 KiB beim Nano 4B. Deshalb ist die Million Token beim 30B mit ~6 GB KV-Cache erreichbar, während ein reiner Transformer dieser Größe ein Vielfaches braucht.
+  <strong>Achtung bei der Cache-Schätzung:</strong> Der Cache-Eintrag des Nano 30B-A3B in <code>models_cache.json</code> weist 559.104 Byte pro Token aus. Das stammt aus einer Heuristik mit 32 KV-Heads auf allen Layern und ist um den Faktor ~90 zu hoch. Der Eintrag des Elastic 12B-A2B mit 6 KiB bildet die Hybrid-Architektur richtig ab. Der Dory-Eintrag (288 KiB pro Token, 72 Layer) ist ebenfalls nur eine Obergrenze: Das Modell durchläuft einen gemeinsamen Block mehrfach, die Karte spricht von einem Ein-Schleifen-KV-Footprint. Der reale Bedarf wurde nicht geprüft.
+  <strong>MoE-Effizienz:</strong> Das Gewicht von 30B-A3B (19–25 GB je nach Quant) muss komplett in VRAM oder RAM liegen, gerechnet werden aber nur ~3,5 B Parameter pro Token. Mit <code>--n-cpu-moe</code> lassen sich die Experten in den RAM auslagern, während Mamba-, Attention- und geteilte Teile auf der GPU bleiben.
+  <strong>Elastic:</strong> Nemotron Labs 3 Elastic bündelt 12B, 23B und 30B in einem Checkpoint. Offiziell von NVIDIA existiert der 30B-A3B-Checkpoint in BF16, FP8 und NVFP4. Das lokal gecachte 12B-A2B stammt von einem Community-Extrakt mit imatrix-Quants (mradermacher, i1) und ist nicht von NVIDIA getestet. Die Angabe „A2B“ steht nur im Community-Namen.
+  <strong>Reasoning:</strong> Bei Nano, Super, Ultra und Bolt ist Thinking über <code>enable_thinking</code> im Chat-Template schaltbar und standardmäßig aktiv. Super und Ultra bieten zusätzlich Low- bzw. Medium-Effort-Modi und ein Token-Budget für die Reasoning-Spur. Für Tool-Calling empfiehlt NVIDIA Temperature 0,6, für Reasoning 1,0 (jeweils top_p 0,95). Der vLLM-Tool-Parser ist <code>qwen3_coder</code>.
+  <strong>Lizenz:</strong> Nano, Super und die kleinen Nemotron-3-Modelle stehen unter der NVIDIA Nemotron Open Model License (kommerziell erlaubt). Ultra, Bolt und Dory verwenden OpenMDW-1.1. Die Lizenz des Elastic- und des Omni-Checkpoints wurde nicht geprüft.
+  <strong>Nicht auf dieser Seite:</strong> Die älteren Llama-Nemotron-Modelle (Llama-Basis) und die Nemotron-Nano-9B-v2-Reihe. Die Nano 4B stammt aus dem 9B-v2, die Seite listet ihn aber nicht.
+  <strong>Quellen:</strong> Architektur und Quant-Größen von Nano 30B-A3B (Q3_K_L), Nano 4B, Elastic 12B-A2B, Bolt E4B und Dory1.0-4B stammen aus lokal gecachten GGUF-Headern (<code>models_cache.json</code>). Layer, Parameter, Kontext, Lizenz und Release-Daten stammen aus den Hugging-Face-Modellkarten von NVIDIA (Nano 30B-A3B, Nano 4B, Super, Ultra, Bolt) sowie aus Suchergebnissen für Elastic, Omni und Dory (Dory: arXiv-Paper und Drittberichte). Größen von Super und Ultra sind aus der Parameterzahl bei 4 Bit geschätzt, weil keine GGUF-Dateien geprüft wurden.
+</div>
+
+</div>
+</body>
+</html>
