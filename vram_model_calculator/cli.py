@@ -11,6 +11,7 @@ from . import (
     gguf_security,
     hardware,
     hf_cache_picker,
+    mdgenerator,
     vram_calculator,
 )
 
@@ -22,6 +23,7 @@ COMMANDS = {
     "hf-copy": (hf_cache_picker, "GGUF-Dateien aus dem HF-Cache auflisten und ins Modellverzeichnis kopieren"),
     "hardware": (hardware, "Tabellen der Hardware-Seiten aus device.json und dem Cache erzeugen"),
     "families": (families, "Modellfamilien-Navigation in index.html erzeugen"),
+    "markdown": (mdgenerator, "Markdown-Dateien der Modellfamilien aus den HTML-Seiten erzeugen"),
 }
 
 

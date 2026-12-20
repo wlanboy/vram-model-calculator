@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from vram_model_calculator import families, hardware
+from vram_model_calculator import families, hardware, mdgenerator
 from vram_model_calculator.vram_calculator import estimate
 
 REPO = Path(__file__).resolve().parent.parent
@@ -119,3 +119,42 @@ class TestFamilies:
 
     def test_repo_navigation_is_up_to_date(self):
         assert families.generate(str(REPO), check=True) is False, "uv run main.py families ausführen"
+
+
+class TestMdgenerator:
+    PAGE = """<html><body><div class="container">
+<a class="nav-back" href="../index.html">← zurück</a>
+<div class="family-header"><h1>Alpha</h1><p class="subtitle">Lab · MIT</p>
+<div class="family-tags"><span class="badge">MoE</span><span class="badge">Vision</span></div></div>
+<h2 class="section-title">Architektur &amp; Parameter</h2>
+<div class="spec-grid"><div class="spec-card">
+<div class="spec-card-header"><span class="badge">Dense</span><span class="spec-card-title">Alpha 7B</span></div>
+<div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">32</span></div>
+</div></div>
+<table><thead><tr><th>Modell</th><th class="cap-cell">Bild</th><th class="gpu-head">8 GB<small>RTX</small></th></tr></thead>
+<tbody><tr><td class="col-name">Alpha | 7B</td><td class="cap-cell cap-yes">✓</td>
+<td class="fit-detail fit-good"><strong>Gut</strong><span>Passt mit <code>-c 8k</code></span></td></tr></tbody></table>
+<div class="note-box"><strong>Hinweis:</strong> Text<br><br>Zweiter Absatz <a href="https://x.y">Link</a></div>
+</div></body></html>"""
+
+    def test_converts_all_block_types(self):
+        md = mdgenerator.html_to_markdown(self.PAGE)
+        assert md.startswith("# Alpha\n\n*Lab · MIT*\n\n**Merkmale:** MoE · Vision\n")
+        assert "## Architektur & Parameter" in md
+        assert "### Alpha 7B (Dense)\n\n- **Layer:** 32" in md
+        assert "| Modell | Bild | 8 GB (RTX) |" in md
+        assert "| Alpha \\| 7B | ✅ | **Gut**: Passt mit `-c 8k` |" in md
+        assert "> **Hinweis:** Text\n>\n> Zweiter Absatz [Link](https://x.y)" in md
+        assert "zurück" not in md
+
+    def test_generate_writes_and_checks(self, tmp_path):
+        (tmp_path / "modell-familien").mkdir()
+        (tmp_path / "modell-familien" / "alpha.html").write_text(self.PAGE)
+        target = str(tmp_path / "modell-familien" / "alpha.md")
+        assert mdgenerator.generate(str(tmp_path), check=True) == [target]
+        assert not (tmp_path / "modell-familien" / "alpha.md").exists()
+        assert mdgenerator.generate(str(tmp_path)) == [target]
+        assert mdgenerator.generate(str(tmp_path), check=True) == []
+
+    def test_repo_markdown_is_up_to_date(self):
+        assert mdgenerator.generate(str(REPO), check=True) == [], "uv run main.py markdown ausführen"
