@@ -16,7 +16,7 @@
 
 <div class="family-header">
   <h1>Qwen 3.5 – 3.8</h1>
-  <p class="subtitle">Alibaba Cloud / Qwen Team · Apache 2.0 (Flash-Next und 2.4T: eigene Qwen-Lizenzen) · 262k Kontextfenster (bis ~1M via YaRN) · Hybrid Attention · Stand 19.11.2026</p>
+  <p class="subtitle">Alibaba Cloud / Qwen Team · Apache 2.0 (Flash-Next und 2.4T: eigene Qwen-Lizenzen; Qwen4-35B-A3B: Apache 2.0) · 262k Kontextfenster (bis ~1M via YaRN) · Hybrid Attention · Stand 20.12.2026</p>
   <div class="family-tags">
     <span class="badge badge-arch">qwen35</span>
     <span class="badge badge-arch">qwen35moe</span>
@@ -144,6 +144,25 @@
     <div class="spec-row"><span class="spec-label">GGUF Q4</span><span class="spec-value">~94 GB (IQ4_XS) – ~111 GB (Q4_K_XL)</span></div>
     <div class="spec-row"><span class="spec-label">Modalitäten</span><span class="spec-value">Text · Bild</span></div>
     <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Qwen Community License 1.0</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE 8/256</span>
+      <span class="badge" style="background:rgba(63,185,80,0.14);color:var(--green)">GatedDeltaNet</span>
+      <span class="spec-card-title">Qwen4-35B-A3B</span>
+      <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent);font-size:0.68rem;padding:0.1rem 0.35rem;border-radius:3px;font-family:ui-monospace,monospace">Qwen 4</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">3 B</span></div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">35 B + 20 B N-Gram + 2 B MTP</span></div>
+    <div class="spec-row"><span class="spec-label">Experten</span><span class="spec-value">8 aktiv / 256 + 1 shared</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">40 (30 GatedDeltaNet + 10 Sparse-Attn)</span></div>
+    <div class="spec-row"><span class="spec-label">Hidden Size</span><span class="spec-value">2.048</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1M nativ (1.048.576 Token)</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">GatedDeltaNet + Qwen Sparse Attention (2 KV-Heads, Head-Dim 256)</span></div>
+    <div class="spec-row"><span class="spec-label">GGUF</span><span class="spec-value">~35 GB (UD-Q4_K_M) · ~60 GB (Q8_0) · ~21 GB (UD-IQ1_S)</span></div>
+    <div class="spec-row"><span class="spec-label">Modalitäten</span><span class="spec-value">Text · Bild · Video</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Apache 2.0</span></div>
   </div>
 
   <div class="spec-card">
@@ -290,6 +309,17 @@
   </tr>
 
   <tr>
+    <td class="col-name">Qwen4-35B-A3B</td>
+    <td><span class="badge badge-moe">MoE 8/256</span></td>
+    <td class="col-mono">~35 GB</td>
+    <td class="fit-detail fit-none"><strong>Praktisch nicht</strong><span>Nur mit Expert-Offload und viel RAM; nicht gemessen</span></td>
+    <td class="fit-detail fit-tight"><strong>Mit Expert-Offload</strong><span><code>--cpu-moe</code> bzw. <code>-ncmoe N</code>, ≥32 GB RAM; Geschwindigkeit nicht gemessen</span></td>
+    <td class="fit-detail fit-tight"><strong>Mit Expert-Offload</strong><span>Experten im RAM, nicht gemessen</span></td>
+    <td class="fit-detail fit-tight"><strong>Q4 knapp zu groß</strong><span>UD-Q4_K_M (~35 GB) passt nicht; kleinere Quants (IQ2/IQ3, 23–31 GB) oder Offload nötig, nicht gemessen</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Sprengt 16 GB RAM, selbst UD-IQ1_S (~21 GB)</span></td>
+  </tr>
+
+  <tr>
     <td class="col-name">Qwen 3.5 122B-A10B</td>
     <td><span class="badge badge-moe">MoE 8/256</span></td>
     <td class="col-mono">~77 GB</td>
@@ -369,6 +399,14 @@
     <td class="col-mono" style="text-align:center">+3 GB</td>
     <td class="col-mono" style="text-align:center">+6 GB</td>
     <td style="font-size:0.78rem;color:var(--green)">Die Werte zeigen nur den KV-Cache, geschätzt aus der config.json (12 Sparse-Attention-Layer × 2 KV-Heads × 256 Head-Dim in F16, dazu ein kleiner Indexer-Cache). Die Gewichte liegen lokal größtenteils im RAM. Bei 1M Token wären es ~25 GB KV-Cache.</td>
+  </tr>
+  <tr>
+    <td class="col-name">Qwen4-35B-A3B</td>
+    <td class="col-mono" style="text-align:center">+0,1 GB</td>
+    <td class="col-mono" style="text-align:center">+0,7 GB</td>
+    <td class="col-mono" style="text-align:center">+2,6 GB</td>
+    <td class="col-mono" style="text-align:center">+5 GB</td>
+    <td style="font-size:0.78rem;color:var(--green)">Die Werte zeigen nur den KV-Cache, geschätzt aus der Modellkarte (10 Sparse-Attention-Layer × 2 KV-Heads × 256 Head-Dim in F16, ohne Indexer-Cache). Bei 1M Token wären es rund 21 GB.</td>
   </tr>
 </tbody>
 </table>
@@ -459,6 +497,16 @@
     <td class="col-mono col-muted">~17–22 Tok/Sek (Expert-Offload, 64 GB RAM)</td>
   </tr>
   <tr>
+    <td class="col-name">Qwen4-35B-A3B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="col-mono">1M</td>
+    <td class="col-mono col-muted">nicht gemessen</td>
+  </tr>
+  <tr>
     <td class="col-name">Qwen 3.5 122B-A10B</td>
     <td class="cap-cell cap-yes">✓</td>
     <td class="cap-cell cap-yes">✓</td>
@@ -498,7 +546,7 @@
   <strong>GatedDeltaNet (Hybrid Attention):</strong> In allen Modellen der Serie nutzen 75 % der Layer lineares GatedDeltaNet statt Standard-Attention. Diese Layer brauchen keinen KV-Cache, nur einen festen Zustand von wenigen hundert MB. Wie stark der Speicher bei langem Kontext trotzdem wächst, hängt an den verbleibenden Full-Attention-Layern. Beim 35B-A3B (10 Layer, 2 KV-Heads) sind es rund 5 GB von 4k auf 262k Token, bei den 27B-Dense-Modellen (16 Layer, 4 KV-Heads × 256 Head-Dim) rund 16 GB. Bei den 27B-Modellen spart die Hybrid-Architektur deshalb vor allem Rechenzeit und weniger VRAM.<br><br>
   <strong>MTP (Multi-Token Prediction):</strong> Qwen 3.8 27B-GGUFs enthalten einen MTP-Head; ein llama.cpp-Flag aktiviert spekulative Mehr-Token-Dekodierung und liefert auf Consumer-GPUs ca. +33–39 % Decode-Speed gegenüber regulärem Sampling. Für Flash-Next liefert Unsloth den MTP-Teil als eigene GGUF (1,9–7,8 GB) und gibt 1,3–1,7× Speedup an.<br><br>
   <strong>Quantisierung:</strong> Q3 und Q4 liefern laut Benchmarks nahezu identische Qualität. Unter Q2 bricht die Ausgabequalität spürbar ein – <em>Q2_K vermeiden</em>. Empfehlung für 24 GB: Q4_K_M oder UD-Q4_K_XL (Unsloth-Format).<br><br>
-  <strong>Ausblick Qwen 4:</strong> Alibaba hat Qwen 4 am 22.09.2026 angekündigt (Max, Plus, Flash und ein 27B-Modell mit offenen Gewichten). Qwen4-Max ist seit 16.11.2026 verfügbar, aber nur per API. Offene, kleinere Qwen-4-Modelle sollen „bald“ folgen; Stand 19.11.2026 gibt es auf Hugging Face noch keine Qwen-4-Gewichte. Lokal lässt sich die neue Architektur bisher nur mit Qwen 3.8 Flash-Next ausprobieren.<br><br>
+  <strong>Qwen 4:</strong> Alibaba hat Qwen 4 am 22.09.2026 angekündigt. Qwen4-Max ist seit 16.11.2026 verfügbar, aber nur per API. Als erstes Modell mit offenen Gewichten erschien Qwen4-35B-A3B am 03./04.12.2026 unter Apache 2.0, mit Day-0-Support in llama.cpp, vLLM, SGLang und MLX. Es nutzt dieselbe Layer-Struktur wie das 35B-A3B der Serie 3.5 (40 Layer, 3× GatedDeltaNet gefolgt von 1× Sparse-Attention) und die Bausteine von Flash-Next: Qwen Sparse Attention und eine N-Gram-Embedding-Tabelle (20 B Parameter), dazu ein MTP-Modul (Update vom 07.12.2026). Der native Kontext beträgt 1M Token. Die GGUF-Dateien sind mit ~35 GB (UD-Q4_K_M) deutlich größer als beim 35B-A3B der Serie 3.5 (~22 GB), weil die N-Gram-Tabelle mitzählt. Wie bei Flash-Next muss sie nicht in den VRAM. Unsloth nennt für eine 3-Bit-Quant mit Engram-Offload 18 GB RAM, das ist eine Herstellerangabe und nicht gemessen. Offene Gewichte für 27B, Flash und Plus stehen noch aus (Stand 20.12.2026). Speed- und Benchmark-Werte von Unsloth fehlten bei der Recherche noch.<br><br>
   <strong>VRAM-Werte</strong> gelten für Q4_K_M ohne nennenswerten KV-Cache (Basis-Kontext 4k). Die 27B-, 9B- und Kleinmodell-Größen stammen aus lokal gescannten GGUFs, die übrigen aus den Unsloth-Repos. Speed-Werte gemessen auf RTX 3090 mit Q4_K_M via llama.cpp; Flash-Next mit UD-IQ3_XXS und Experten im RAM.
 </div>
 
