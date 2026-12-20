@@ -16,10 +16,10 @@
 
 <div class="family-header">
   <h1>Mistral &amp; Mixtral</h1>
-  <p class="subtitle">Mistral AI · Dense, MoE, Vision &amp; Reasoning · seit September 2023 · Stand November 2026</p>
+  <p class="subtitle">Mistral AI · Dense, MoE, Vision &amp; Reasoning · seit September 2023 · Stand Dezember 2026</p>
   <div class="family-tags">
     <span class="badge badge-arch">mistral3 / mistral4</span>
-    <span class="badge badge-moe">MoE (Small 4, Large 3/4)</span>
+    <span class="badge badge-moe">MoE (Small 4, Large 3/4, Mistral 5)</span>
     <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Function Calling</span>
     <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Agentic Coding</span>
     <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">MLA (MoE-Modelle)</span>
@@ -220,6 +220,46 @@
 
   <div class="spec-card">
     <div class="spec-card-header">
+      <span class="badge badge-moe">MoE 10/512</span>
+      <span class="badge" style="background:rgba(63,185,80,0.14);color:var(--green)">Thinking</span>
+      <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span>
+      <span class="badge badge-warn">Preview</span>
+      <span class="spec-card-title">Mistral 5 Nano 95B-A7B (NemoChonk)</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">6,7 B</span></div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">95,2 B</span></div>
+    <div class="spec-row"><span class="spec-label">Experten</span><span class="spec-value">10 aktiv / 512 + 1 Shared (Shortcut-MoE)</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">72</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">GDP-Linear-Attention-Hybrid, Sparse-Attention-Kernels</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1M Token</span></div>
+    <div class="spec-row"><span class="spec-label">Vokabular</span><span class="spec-value">~262k, ~50 Sprachen</span></div>
+    <div class="spec-row"><span class="spec-label">Besonderheit</span><span class="spec-value">Multi-Token-Prediction (3 Token, Speculative Decoding); reasoning_effort low/high/max; Original-Checkpoint MXFP4 (1× H100)</span></div>
+    <div class="spec-row"><span class="spec-label">Veröffentlicht</span><span class="spec-value">17. Dezember 2026 (Preview, gemeinsam mit NVIDIA vortrainiert)</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Mistral 5 Ecosystem Open-Weight (Modified MIT)</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE 10/512</span>
+      <span class="badge" style="background:rgba(63,185,80,0.14);color:var(--green)">Thinking</span>
+      <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span>
+      <span class="badge badge-warn">Preview</span>
+      <span class="spec-card-title">Mistral 5 Flash 422B-A24B (NemoChonk)</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">24,1 B</span></div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">422,1 B</span></div>
+    <div class="spec-row"><span class="spec-label">Experten</span><span class="spec-value">10 aktiv / 512 + 1 Shared (Shortcut-MoE)</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">92</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">GDP-Linear-Attention-Hybrid, Sparse-Attention-Kernels</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1M Token</span></div>
+    <div class="spec-row"><span class="spec-label">Vokabular</span><span class="spec-value">~262k, ~50 Sprachen</span></div>
+    <div class="spec-row"><span class="spec-label">Besonderheit</span><span class="spec-value">Multi-Token-Prediction; reasoning_effort low/high/max; mit Muon in MXFP8 trainiert; 8× H100, 4× H200 oder 2× B200</span></div>
+    <div class="spec-row"><span class="spec-label">Veröffentlicht</span><span class="spec-value">17. Dezember 2026 (Preview, gemeinsam mit NVIDIA vortrainiert)</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Mistral 5 Ecosystem Open-Weight (Modified MIT)</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
       <span class="badge badge-warn">abgelöst</span>
       <span class="spec-card-title">Ältere Modelle (2023–2024)</span>
     </div>
@@ -403,6 +443,28 @@
     <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Nur Datacenter (8× H200/B200) oder Server mit ≥ 384 GB RAM</span></td>
   </tr>
 
+  <tr>
+    <td class="col-name">Mistral 5 Nano <span class="col-muted">(95 B, 6,7 B aktiv)</span></td>
+    <td><span class="badge badge-moe">MoE 10/512</span></td>
+    <td class="col-mono">~53,4 GB<br>(+1,8 GB mmproj)</td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>VRAM viel zu klein</span></td>
+    <td class="fit-detail fit-none"><strong>Nur mit Experten-Offload</strong><span>Experten im System-RAM (≥ 64 GB); nur sinnvoll mit schnellem DDR5</span></td>
+    <td class="fit-detail fit-none"><strong>Nur mit Experten-Offload</strong><span>Attention + Shared Expert im VRAM, Rest im RAM · ~8–12 Tok/Sek (Schätzung)</span></td>
+    <td class="fit-detail fit-none"><strong>Nur mit Experten-Offload</strong><span>Mehr Experten-Layer im VRAM; ≥ 32 GB RAM bei Q2_K (44 GB) bzw. ≥ 64 GB bei MXFP4</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Selbst UD-IQ2_XXS (~26,8 GB) sprengt 16 GB RAM</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Mistral 5 Flash <span class="col-muted">(422 B, 24 B aktiv)</span></td>
+    <td><span class="badge badge-moe">MoE 10/512</span></td>
+    <td class="col-mono">~233 GB<br>(+1,9 GB mmproj)</td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>VRAM viel zu klein</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>VRAM viel zu klein</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>VRAM viel zu klein</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Selbst Q2_K braucht ~192 GB</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Nur Datacenter (8× H100, 4× H200) oder Server mit ≥ 256 GB RAM</span></td>
+  </tr>
+
 </tbody>
 </table>
 </div>
@@ -575,6 +637,28 @@
     <td class="cap-cell cap-yes" title="160+ Sprachen">✓</td>
     <td class="col-mono">1M</td>
     <td class="col-mono col-muted">Ecosystem (Mod. MIT)</td>
+  </tr>
+  <tr>
+    <td class="col-name">Mistral 5 Nano 95B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes" title="reasoning_effort low/high/max">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes" title="~50 Sprachen">✓</td>
+    <td class="col-mono">1M</td>
+    <td class="col-mono col-muted">Ecosystem 5 (Mod. MIT)</td>
+  </tr>
+  <tr>
+    <td class="col-name">Mistral 5 Flash 422B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes" title="reasoning_effort low/high/max">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes" title="~50 Sprachen">✓</td>
+    <td class="col-mono">1M</td>
+    <td class="col-mono col-muted">Ecosystem 5 (Mod. MIT)</td>
   </tr>
 </tbody>
 </table>
@@ -780,6 +864,41 @@
     <td class="col-mono">~635 GB</td>
     <td class="col-muted">ggml-org; Q8_0 ~1.115 GB, BF16 ~2.099 GB</td>
   </tr>
+  <tr>
+    <td class="col-name">Mistral 5 Nano 95B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-IQ2_XXS</td>
+    <td class="col-mono">~26,8 GB</td>
+    <td class="col-muted">unsloth; kleinste Stufe, UD-Q2_K_XL ~38,3 GB, UD-IQ3_XXS ~41,4 GB</td>
+  </tr>
+  <tr>
+    <td class="col-name">Mistral 5 Nano 95B</td>
+    <td>GGUF</td>
+    <td class="col-mono">Q2_K</td>
+    <td class="col-mono">~44,2 GB</td>
+    <td class="col-muted">ggml-org; + 1,8 GB mmproj; MTP-Draft ~3,5 GB separat</td>
+  </tr>
+  <tr>
+    <td class="col-name">Mistral 5 Nano 95B</td>
+    <td>GGUF</td>
+    <td class="col-mono">MXFP4</td>
+    <td class="col-mono">~53,4 GB</td>
+    <td class="col-muted">ggml-org, entspricht dem Original-Checkpoint; unsloth UD-Q3_K_XL ~49,9 GB</td>
+  </tr>
+  <tr>
+    <td class="col-name">Mistral 5 Flash 422B</td>
+    <td>GGUF</td>
+    <td class="col-mono">Q2_K</td>
+    <td class="col-mono">~192 GB</td>
+    <td class="col-muted">ggml-org, 3 Dateien; + 1,9 GB mmproj</td>
+  </tr>
+  <tr>
+    <td class="col-name">Mistral 5 Flash 422B</td>
+    <td>GGUF</td>
+    <td class="col-mono">MXFP4</td>
+    <td class="col-mono">~233 GB</td>
+    <td class="col-muted">ggml-org, 3 Dateien; MTP-Draft ~9,4 GB separat</td>
+  </tr>
 </tbody>
 </table>
 </div>
@@ -869,7 +988,7 @@
     <div class="spec-row"><span class="spec-label">GPU-Offload</span><span class="spec-value col-mono" style="font-size:0.8rem">-ngl 999</span></div>
     <div class="spec-row"><span class="spec-label">MoE-Experten in RAM</span><span class="spec-value col-mono" style="font-size:0.8rem">--n-cpu-moe 36</span></div>
     <div class="spec-row"><span class="spec-label">Vision-Modelle</span><span class="spec-value col-mono" style="font-size:0.8rem">--mmproj mmproj-F16.gguf</span></div>
-    <div class="spec-row"><span class="spec-label">Support</span><span class="spec-value">Small 4 (mistral4) seit 16.03.2026, Large 4 seit 29.10.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Support</span><span class="spec-value">Small 4 (mistral4) seit 16.03.2026, Large 4 seit 29.10.2026, Mistral 5 seit 17.12.2026</span></div>
     <div class="spec-row"><span class="spec-label">GGUF-Quelle</span><span class="spec-value">mistralai, unsloth, bartowski, ggml-org</span></div>
   </div>
 
@@ -886,11 +1005,13 @@
   <div class="spec-card">
     <div class="spec-card-header">
       <span class="badge badge-arch">vLLM</span>
-      <span class="spec-card-title">Multi-GPU (Small 4 / Medium / Large)</span>
+      <span class="spec-card-title">Multi-GPU (Small 4 / Medium / Large / Mistral 5)</span>
     </div>
     <div class="spec-row"><span class="spec-label">Small 4 (FP8)</span><span class="spec-value">min. 4× H100 oder 2× H200</span></div>
     <div class="spec-row"><span class="spec-label">Medium 3.5</span><span class="spec-value">ab 4 GPUs (laut Mistral)</span></div>
     <div class="spec-row"><span class="spec-label">Large 4</span><span class="spec-value col-mono" style="font-size:0.8rem">--tensor-parallel-size 8</span></div>
+    <div class="spec-row"><span class="spec-label">Mistral 5 Nano</span><span class="spec-value">1× H100 (MXFP4) oder 1× H200 (FP8)</span></div>
+    <div class="spec-row"><span class="spec-label">Mistral 5 Flash</span><span class="spec-value">8× H100, 4× H200 oder 2× B200; Mistral-vLLM-Fork nötig</span></div>
     <div class="spec-row"><span class="spec-label">Parser</span><span class="spec-value col-mono" style="font-size:0.8rem">--tool-call-parser mistral --reasoning-parser mistral</span></div>
     <div class="spec-row"><span class="spec-label">GPU-Auslastung</span><span class="spec-value col-mono" style="font-size:0.8rem">--gpu-memory-utilization 0.90</span></div>
   </div>
@@ -909,6 +1030,8 @@
   · Mistral Large 4 (Oktober 2026) steht unter der Mistral Ecosystem Open-Weight License, einer modifizierten MIT-Lizenz. Kommerzielle Nutzung ist erlaubt, wer das Modell als Model-as-a-Service anbietet, braucht eine separate Lizenz. Mistral Large 3 (Dezember 2025) bleibt unter Apache 2.0.<br>
   · Codestral 22B steht unter der Mistral AI Non-Production License (MNPL). Für lokales agentisches Coding ist Devstral Small 2 (Apache 2.0) der Nachfolger, Codestral bleibt nur für Fill-in-Middle in IDEs interessant.<br>
   · Mistral Nemo 12B ist veraltet, dient aber weiterhin als Basis vieler Community-Finetunes (z. B. Rollenspiel-Modelle).<br>
+  · Mistral 5 (Nano und Flash, 17.12.2026) ist als Preview erschienen, gemeinsam mit NVIDIA vortrainiert (Nemotron Coalition), Nachtraining durch Mistral. Beide Modelle haben 512 Experten mit Top-10-Routing und ein Attention-Hybrid mit linearer Attention. Die KV-Cache-Werte stehen deshalb nicht in der KV-Cache-Tabelle, weil sich der Cache der Hybrid-Architektur nicht aus der Standard-Formel berechnen lässt und keine Messwerte vorliegen. Die Hybrid-Architektur hält den Cache bei 1M Kontext vermutlich deutlich kleiner als bei reinen GQA-Modellen, gemessen ist das aber nicht.<br>
+  · Mistral 5: Die VRAM-Werte beziehen sich auf MXFP4, weil es für beide Modelle kein offizielles Q4_K_M gibt. Die Lizenz (Mistral 5 Ecosystem Open-Weight) ist eine modifizierte MIT-Lizenz. Organisationen mit mehr als 1 Mrd. USD Jahresumsatz und Anbieter von Model-as-a-Service brauchen eine separate Vereinbarung. Aktuelle Quellen sind die Model-Cards auf Hugging Face und die ggml-org-/unsloth-GGUF-Repos.<br>
   · Weitere offene Mistral-Modelle aus 2026 sind Spezialmodelle und fehlen in der VRAM-Tabelle: Voxtral Mini 4B Realtime (Spracherkennung, Apache 2.0), Voxtral 4B TTS (Sprachausgabe, CC BY-NC 4.0), Leanstral 1.5 119B-A6B (Lean-4-Beweise, Basis Small 4), Shieldstral 3B (Moderation) und die Timestral-Zeitreihenmodelle.
 </div>
 

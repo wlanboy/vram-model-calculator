@@ -1,8 +1,8 @@
 # Mistral & Mixtral
 
-*Mistral AI · Dense, MoE, Vision & Reasoning · seit September 2023 · Stand November 2026*
+*Mistral AI · Dense, MoE, Vision & Reasoning · seit September 2023 · Stand Dezember 2026*
 
-**Merkmale:** mistral3 / mistral4 · MoE (Small 4, Large 3/4) · Function Calling · Agentic Coding · MLA (MoE-Modelle) · Vision · Thinking / Reasoning
+**Merkmale:** mistral3 / mistral4 · MoE (Small 4, Large 3/4, Mistral 5) · Function Calling · Agentic Coding · MLA (MoE-Modelle) · Vision · Thinking / Reasoning
 
 ## Architektur & Parameter
 
@@ -132,6 +132,32 @@
 - **Veröffentlicht:** 29. Oktober 2026 (API-Preview 6. Oktober)
 - **Lizenz:** Mistral Ecosystem Open-Weight (Modified MIT)
 
+### Mistral 5 Nano 95B-A7B (NemoChonk) (MoE 10/512, Thinking, Vision, Preview)
+
+- **Aktive Parameter:** 6,7 B
+- **Parameter gesamt:** 95,2 B
+- **Experten:** 10 aktiv / 512 + 1 Shared (Shortcut-MoE)
+- **Layer:** 72
+- **Attention:** GDP-Linear-Attention-Hybrid, Sparse-Attention-Kernels
+- **Kontextfenster:** 1M Token
+- **Vokabular:** ~262k, ~50 Sprachen
+- **Besonderheit:** Multi-Token-Prediction (3 Token, Speculative Decoding); reasoning_effort low/high/max; Original-Checkpoint MXFP4 (1× H100)
+- **Veröffentlicht:** 17. Dezember 2026 (Preview, gemeinsam mit NVIDIA vortrainiert)
+- **Lizenz:** Mistral 5 Ecosystem Open-Weight (Modified MIT)
+
+### Mistral 5 Flash 422B-A24B (NemoChonk) (MoE 10/512, Thinking, Vision, Preview)
+
+- **Aktive Parameter:** 24,1 B
+- **Parameter gesamt:** 422,1 B
+- **Experten:** 10 aktiv / 512 + 1 Shared (Shortcut-MoE)
+- **Layer:** 92
+- **Attention:** GDP-Linear-Attention-Hybrid, Sparse-Attention-Kernels
+- **Kontextfenster:** 1M Token
+- **Vokabular:** ~262k, ~50 Sprachen
+- **Besonderheit:** Multi-Token-Prediction; reasoning_effort low/high/max; mit Muon in MXFP8 trainiert; 8× H100, 4× H200 oder 2× B200
+- **Veröffentlicht:** 17. Dezember 2026 (Preview, gemeinsam mit NVIDIA vortrainiert)
+- **Lizenz:** Mistral 5 Ecosystem Open-Weight (Modified MIT)
+
 ### Ältere Modelle (2023–2024) (abgelöst)
 
 - **Mistral 7B v0.3:** 7,2 B · 32 Layer · 32k · Apache 2.0 → Ministral 3 8B
@@ -160,6 +186,8 @@
 | Mistral Medium 3.5 (128 B) / Devstral 2 (123 B) | Dense | ~75–78 GB | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: Dichtes Modell; Offload bringt <2 Tok/Sek. Ab 4× 24 GB GPU | **Nicht möglich**: Sprengt jeden Consumer-RAM |
 | Mistral Large 3 (675 B) abgelöst | MoE 4/128 | ~407 GB | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: Selbst UD-TQ1_0 braucht ~169 GB | **Nicht möglich**: Nur Datacenter oder Workstation mit ≥ 256 GB RAM |
 | Mistral Large 4 (~1 T, 52 B aktiv) | MoE 4/128 | ~635 GB | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: Selbst UD-IQ1_S braucht ~233 GB | **Nicht möglich**: Nur Datacenter (8× H200/B200) oder Server mit ≥ 384 GB RAM |
+| Mistral 5 Nano (95 B, 6,7 B aktiv) | MoE 10/512 | ~53,4 GB<br>(+1,8 GB mmproj) | **Nicht möglich**: VRAM viel zu klein | **Nur mit Experten-Offload**: Experten im System-RAM (≥ 64 GB); nur sinnvoll mit schnellem DDR5 | **Nur mit Experten-Offload**: Attention + Shared Expert im VRAM, Rest im RAM · ~8–12 Tok/Sek (Schätzung) | **Nur mit Experten-Offload**: Mehr Experten-Layer im VRAM; ≥ 32 GB RAM bei Q2_K (44 GB) bzw. ≥ 64 GB bei MXFP4 | **Nicht möglich**: Selbst UD-IQ2_XXS (~26,8 GB) sprengt 16 GB RAM |
+| Mistral 5 Flash (422 B, 24 B aktiv) | MoE 10/512 | ~233 GB<br>(+1,9 GB mmproj) | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: VRAM viel zu klein | **Nicht möglich**: Selbst Q2_K braucht ~192 GB | **Nicht möglich**: Nur Datacenter (8× H100, 4× H200) oder Server mit ≥ 256 GB RAM |
 
 ## Fähigkeiten & Modalitäten
 
@@ -179,6 +207,8 @@
 | Devstral 2 123B | ✅ | ✅ | ❌ | ❌ | ✅ (Tool-Use/Agenten-Loops) | ◐ | 256k | Modified MIT |
 | Mistral Large 3 675B | ✅ | ✅ | ✅ | ❌ (Reasoning-Version angekündigt, nicht offen erschienen) | ✅ | ✅ | 256k | Apache 2.0 |
 | Mistral Large 4 1T | ✅ | ✅ | ✅ | ✅ (reasoning_effort low/medium/high) | ✅ | ✅ (160+ Sprachen) | 1M | Ecosystem (Mod. MIT) |
+| Mistral 5 Nano 95B | ✅ | ✅ | ✅ | ✅ (reasoning_effort low/high/max) | ✅ | ✅ (~50 Sprachen) | 1M | Ecosystem 5 (Mod. MIT) |
+| Mistral 5 Flash 422B | ✅ | ✅ | ✅ | ✅ (reasoning_effort low/high/max) | ✅ | ✅ (~50 Sprachen) | 1M | Ecosystem 5 (Mod. MIT) |
 
 ## Quantisierungen
 
@@ -211,6 +241,11 @@
 | Mistral Large 3 675B | GGUF | Q4_K_M | ~407 GB | Nur Server mit ≥ 512 GB RAM oder Multi-GPU-Node |
 | Mistral Large 4 1T | GGUF | UD-IQ1_S | ~233 GB | UD-Q2_K_XL ~378 GB; + 3,4 GB mmproj |
 | Mistral Large 4 1T | GGUF | Q4_K_M | ~635 GB | ggml-org; Q8_0 ~1.115 GB, BF16 ~2.099 GB |
+| Mistral 5 Nano 95B | GGUF | UD-IQ2_XXS | ~26,8 GB | unsloth; kleinste Stufe, UD-Q2_K_XL ~38,3 GB, UD-IQ3_XXS ~41,4 GB |
+| Mistral 5 Nano 95B | GGUF | Q2_K | ~44,2 GB | ggml-org; + 1,8 GB mmproj; MTP-Draft ~3,5 GB separat |
+| Mistral 5 Nano 95B | GGUF | MXFP4 | ~53,4 GB | ggml-org, entspricht dem Original-Checkpoint; unsloth UD-Q3_K_XL ~49,9 GB |
+| Mistral 5 Flash 422B | GGUF | Q2_K | ~192 GB | ggml-org, 3 Dateien; + 1,9 GB mmproj |
+| Mistral 5 Flash 422B | GGUF | MXFP4 | ~233 GB | ggml-org, 3 Dateien; MTP-Draft ~9,4 GB separat |
 
 ## KV-Cache nach Kontextlänge (f16, zusätzlich zu den Gewichten)
 
@@ -246,7 +281,7 @@
 - **GPU-Offload:** -ngl 999
 - **MoE-Experten in RAM:** --n-cpu-moe 36
 - **Vision-Modelle:** --mmproj mmproj-F16.gguf
-- **Support:** Small 4 (mistral4) seit 16.03.2026, Large 4 seit 29.10.2026
+- **Support:** Small 4 (mistral4) seit 16.03.2026, Large 4 seit 29.10.2026, Mistral 5 seit 17.12.2026
 - **GGUF-Quelle:** mistralai, unsloth, bartowski, ggml-org
 
 ### Single-GPU (bis 24B) (vLLM)
@@ -255,11 +290,13 @@
 - **Small 3.2:** vllm serve mistralai/Mistral-Small-3.2-24B-Instruct-2506
 - **Devstral Small 2:** vllm serve mistralai/Devstral-Small-2-24B-Instruct-2512
 
-### Multi-GPU (Small 4 / Medium / Large) (vLLM)
+### Multi-GPU (Small 4 / Medium / Large / Mistral 5) (vLLM)
 
 - **Small 4 (FP8):** min. 4× H100 oder 2× H200
 - **Medium 3.5:** ab 4 GPUs (laut Mistral)
 - **Large 4:** --tensor-parallel-size 8
+- **Mistral 5 Nano:** 1× H100 (MXFP4) oder 1× H200 (FP8)
+- **Mistral 5 Flash:** 8× H100, 4× H200 oder 2× B200; Mistral-vLLM-Fork nötig
 - **Parser:** --tool-call-parser mistral --reasoning-parser mistral
 - **GPU-Auslastung:** --gpu-memory-utilization 0.90
 
@@ -274,4 +311,6 @@
 >  · Mistral Large 4 (Oktober 2026) steht unter der Mistral Ecosystem Open-Weight License, einer modifizierten MIT-Lizenz. Kommerzielle Nutzung ist erlaubt, wer das Modell als Model-as-a-Service anbietet, braucht eine separate Lizenz. Mistral Large 3 (Dezember 2025) bleibt unter Apache 2.0.  
 >  · Codestral 22B steht unter der Mistral AI Non-Production License (MNPL). Für lokales agentisches Coding ist Devstral Small 2 (Apache 2.0) der Nachfolger, Codestral bleibt nur für Fill-in-Middle in IDEs interessant.  
 >  · Mistral Nemo 12B ist veraltet, dient aber weiterhin als Basis vieler Community-Finetunes (z. B. Rollenspiel-Modelle).  
+>  · Mistral 5 (Nano und Flash, 17.12.2026) ist als Preview erschienen, gemeinsam mit NVIDIA vortrainiert (Nemotron Coalition), Nachtraining durch Mistral. Beide Modelle haben 512 Experten mit Top-10-Routing und ein Attention-Hybrid mit linearer Attention. Die KV-Cache-Werte stehen deshalb nicht in der KV-Cache-Tabelle, weil sich der Cache der Hybrid-Architektur nicht aus der Standard-Formel berechnen lässt und keine Messwerte vorliegen. Die Hybrid-Architektur hält den Cache bei 1M Kontext vermutlich deutlich kleiner als bei reinen GQA-Modellen, gemessen ist das aber nicht.  
+>  · Mistral 5: Die VRAM-Werte beziehen sich auf MXFP4, weil es für beide Modelle kein offizielles Q4_K_M gibt. Die Lizenz (Mistral 5 Ecosystem Open-Weight) ist eine modifizierte MIT-Lizenz. Organisationen mit mehr als 1 Mrd. USD Jahresumsatz und Anbieter von Model-as-a-Service brauchen eine separate Vereinbarung. Aktuelle Quellen sind die Model-Cards auf Hugging Face und die ggml-org-/unsloth-GGUF-Repos.  
 >  · Weitere offene Mistral-Modelle aus 2026 sind Spezialmodelle und fehlen in der VRAM-Tabelle: Voxtral Mini 4B Realtime (Spracherkennung, Apache 2.0), Voxtral 4B TTS (Sprachausgabe, CC BY-NC 4.0), Leanstral 1.5 119B-A6B (Lean-4-Beweise, Basis Small 4), Shieldstral 3B (Moderation) und die Timestral-Zeitreihenmodelle.
