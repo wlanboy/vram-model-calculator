@@ -22,7 +22,7 @@ COMMANDS = {
     "calculate": (vram_calculator, "VRAM-Bedarf aus models_cache.json berechnen und ausgeben"),
     "hf-copy": (hf_cache_picker, "GGUF-Dateien aus dem HF-Cache auflisten und ins Modellverzeichnis kopieren"),
     "hardware": (hardware, "Tabellen der Hardware-Seiten aus device.json und dem Cache erzeugen"),
-    "families": (families, "Modellfamilien-Navigation in index.html erzeugen"),
+    "families": (families, "Modellfamilien-Karten in index.html erzeugen"),
     "markdown": (mdgenerator, "Markdown-Dateien der Modellfamilien aus den HTML-Seiten erzeugen"),
 }
 

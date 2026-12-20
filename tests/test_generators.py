@@ -98,6 +98,23 @@ class TestFamilies:
         assert families.family_label("<title>GLM – Modell-Übersicht</title>", "x") == "GLM"
         assert families.family_label("", "fallback") == "fallback"
 
+    def test_parse_family_reads_subtitle_tags_and_cards(self):
+        page = (
+            '<meta name="nav-label" content="Alpha">'
+            '<p class="subtitle">ACME Labs · Apache 2.0 · 128k &amp; mehr</p>'
+            '<div class="family-tags">'
+            '<span class="badge badge-arch">alpha</span>'
+            '<span class="badge" style="color:red">Vision</span>'
+            "</div>"
+            '<div class="spec-card"></div><div class="spec-card"></div>'
+        )
+        f = families.parse_family(page, "modell-familien/a.html", "a")
+        assert (f.label, f.vendor, f.description) == ("Alpha", "ACME Labs", "Apache 2.0 · 128k & mehr")
+        assert f.tags == [("badge badge-arch", "alpha"), ("badge", "Vision")]
+        assert f.model_count == 2
+        card = families.render_card(f)
+        assert "2 Modelle" in card and "128k &amp; mehr" in card and 'style=' not in card
+
     def test_generate_rewrites_marked_block(self, tmp_path):
         (tmp_path / "modell-familien").mkdir()
         (tmp_path / "modell-familien" / "b.html").write_text("<title>Beta – X</title>")
