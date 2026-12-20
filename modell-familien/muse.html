@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="nav-label" content="Muse">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse (Meta) – Modell-Übersicht</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="modelfamilien.css">
+</head>
+<body>
+<div class="container">
+
+<a class="nav-back" href="../index.html">← VRAM Calculator</a>
+
+<div class="family-header">
+  <h1>Muse (Meta)</h1>
+  <p class="subtitle">Meta Superintelligence Labs · Dense &amp; MoE, Vision, Agentic · seit August 2026 (offene Gewichte) · Stand Dezember 2026</p>
+  <div class="family-tags">
+    <span class="badge badge-arch">muse-glimmer / muse-spark</span>
+    <span class="badge badge-moe">MoE (Spark Open)</span>
+    <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Agentic</span>
+    <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Gated Attention</span>
+    <span class="badge" style="background:rgba(88,166,255,0.12);color:var(--accent)">Sliding Window (Glimmer)</span>
+    <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span>
+    <span class="badge" style="background:rgba(63,185,80,0.14);color:var(--green)">Reasoning-Effort</span>
+  </div>
+</div>
+
+<h2 class="section-title">Architektur &amp; Parameter</h2>
+<div class="spec-grid">
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">Dense</span>
+      <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span>
+      <span class="spec-card-title">Muse Glimmer 1.5 30B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter</span><span class="spec-value">~29,6 B (inkl. 1,8 B Vision-Encoder)</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">52 (39 Sliding Window + 13 Global)</span></div>
+    <div class="spec-row"><span class="spec-label">Hidden / FFN</span><span class="spec-value">6.656 / 19.968 (SwiGLU)</span></div>
+    <div class="spec-row"><span class="spec-label">Attention Heads</span><span class="spec-value">32 (GQA: 2 KV-Heads, Head-Dim 128, gated)</span></div>
+    <div class="spec-row"><span class="spec-label">Attention-Muster</span><span class="spec-value">3× lokal (Fenster 2.048), dann 1× global</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1 M Token (1.048.576)</span></div>
+    <div class="spec-row"><span class="spec-label">Vokabular</span><span class="spec-value">202.048</span></div>
+    <div class="spec-row"><span class="spec-label">Eingabe</span><span class="spec-value">Text · Bild · Video (Ausgabe: Text)</span></div>
+    <div class="spec-row"><span class="spec-label">Besonderheit</span><span class="spec-value">Reasoning-Effort low bis xhigh (Standard xhigh); Wissensstand 28.02.2026</span></div>
+    <div class="spec-row"><span class="spec-label">Veröffentlicht</span><span class="spec-value">18. Dezember 2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Apache 2.0 (plus Meta Usage Policy)</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">Dense</span>
+      <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span>
+      <span class="badge badge-warn">abgelöst</span>
+      <span class="spec-card-title">Muse Glimmer 30B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Parameter</span><span class="spec-value">~29,6 B (inkl. 1,8 B Vision-Encoder)</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">52 (39 Sliding Window + 13 Global)</span></div>
+    <div class="spec-row"><span class="spec-label">Attention Heads</span><span class="spec-value">32 (GQA: 2 KV-Heads, Head-Dim 128, gated)</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">128k+ Token (131.072)</span></div>
+    <div class="spec-row"><span class="spec-label">Vokabular</span><span class="spec-value">202.048</span></div>
+    <div class="spec-row"><span class="spec-label">Eingabe</span><span class="spec-value">Text · Bild (Ausgabe: Text)</span></div>
+    <div class="spec-row"><span class="spec-label">Besonderheit</span><span class="spec-value">Für Always-on-Agenten auf Consumer-Hardware; Quantisierter DFlash-Drafter für Speculative Decoding</span></div>
+    <div class="spec-row"><span class="spec-label">Nachfolger</span><span class="spec-value">Glimmer 1.5 (gleiche Architektur, 1M Kontext, Video)</span></div>
+    <div class="spec-row"><span class="spec-label">Veröffentlicht</span><span class="spec-value">10. August 2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Apache 2.0</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-moe">MoE 8/256</span>
+      <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span>
+      <span class="badge" style="background:rgba(63,185,80,0.14);color:var(--green)">Thinking</span>
+      <span class="spec-card-title">Muse Spark Open 816B-A42B</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Aktive Parameter</span><span class="spec-value">42 B</span></div>
+    <div class="spec-row"><span class="spec-label">Parameter gesamt</span><span class="spec-value">816 B (Hugging Face-Metadaten: 822 B)</span></div>
+    <div class="spec-row"><span class="spec-label">Experten</span><span class="spec-value">8 aktiv / 256</span></div>
+    <div class="spec-row"><span class="spec-label">Layer</span><span class="spec-value">62 (Hidden 8.192)</span></div>
+    <div class="spec-row"><span class="spec-label">Attention</span><span class="spec-value">GQA, 128 Heads, 16 KV-Heads, Head-Dim 64 (gated, QK-Norm)</span></div>
+    <div class="spec-row"><span class="spec-label">Kontextfenster</span><span class="spec-value">1 M Token</span></div>
+    <div class="spec-row"><span class="spec-label">Vokabular</span><span class="spec-value">202.048 (Embeddings nicht gekoppelt)</span></div>
+    <div class="spec-row"><span class="spec-label">Eingabe</span><span class="spec-value">Text · Bild · Video · Audio (Ausgabe: Text), 1,8-B-Perception-Encoder</span></div>
+    <div class="spec-row"><span class="spec-label">Besonderheit</span><span class="spec-value">Reasoning-Effort low bis xhigh (Standard xhigh)</span></div>
+    <div class="spec-row"><span class="spec-label">Gewichte</span><span class="spec-value">BF16 ~1,65 TB · NVFP4 ~537 GB; Zugriff auf Hugging Face nur nach manueller Freigabe</span></div>
+    <div class="spec-row"><span class="spec-label">Veröffentlicht</span><span class="spec-value">15. Oktober 2026</span></div>
+    <div class="spec-row"><span class="spec-label">Lizenz</span><span class="spec-value">Muse Model License (eigene Lizenz, siehe Hinweise)</span></div>
+  </div>
+
+</div>
+
+<h2 class="section-title">VRAM-Kompatibilität (Q4-Quantisierung)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>Modell</th>
+  <th>Typ</th>
+  <th style="white-space:nowrap">VRAM Q4</th>
+  <th class="gpu-head">6 GB VRAM<small>z. B. NVIDIA A2000</small></th>
+  <th class="gpu-head">12 GB VRAM<small>z. B. RTX 3060 Ti</small></th>
+  <th class="gpu-head">16 GB VRAM<small>z. B. RTX 4060 Ti</small></th>
+  <th class="gpu-head">24 GB VRAM<small>z. B. Intel Arc Pro B60</small></th>
+  <th class="gpu-head">CPU · 16 GB RAM<small>z. B. Ryzen 7 (AM4)</small></th>
+</tr></thead>
+<tbody>
+
+  <tr>
+    <td class="col-name">Muse Glimmer 1.5 / 1.0 <span class="col-muted">(30 B)</span></td>
+    <td><span class="badge badge-arch">Dense</span> <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span></td>
+    <td class="col-mono">~15,7 GB</td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Selbst UD-IQ2_XXS (10,7 GB) sprengt 6 GB</span></td>
+    <td class="fit-detail fit-tight"><strong>Grenzbereich</strong><span>Nur UD-IQ2_XXS (10,7 GB) mit kurzem Kontext; deutlicher Qualitätsverlust</span></td>
+    <td class="fit-detail fit-tight"><strong>Grenzbereich</strong><span>Q4 passt nicht; UD-Q3_K_XL (14,1 GB) mit ~32k Kontext</span></td>
+    <td class="fit-detail fit-good"><strong>Komfortabel</strong><span>Q4_K_XL (15,7 GB) mit 128k Kontext (~1,8 GB KV); Q5_K_M (19,2 GB) mit kürzerem Kontext</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Q4 sprengt 16 GB RAM; IQ2_XXS (10,7 GB) lässt kaum Platz fürs System · ~3 Tok/Sek (Schätzung)</span></td>
+  </tr>
+
+  <tr>
+    <td class="col-name">Muse Spark Open <span class="col-muted">(816 B, 42 B aktiv)</span></td>
+    <td><span class="badge badge-moe">MoE 8/256</span> <span class="badge" style="background:rgba(210,153,34,0.15);color:var(--yellow)">Vision</span></td>
+    <td class="col-mono">~506 GB</td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>VRAM viel zu klein</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>VRAM viel zu klein</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>VRAM viel zu klein</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Selbst UD-IQ1_S braucht ~176 GB</span></td>
+    <td class="fit-detail fit-none"><strong>Nicht möglich</strong><span>Nur Workstation mit ≥ 256 GB RAM (IQ1) oder Datacenter; zwei Mac Studio M5 Ultra (~1 TB) für NVFP4</span></td>
+  </tr>
+
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">Fähigkeiten &amp; Modalitäten</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>Modell</th>
+  <th class="cap-cell">Text</th>
+  <th class="cap-cell">Code</th>
+  <th class="cap-cell">Vision</th>
+  <th class="cap-cell">Thinking</th>
+  <th class="cap-cell">Function Calling</th>
+  <th class="cap-cell">Multilingual</th>
+  <th style="white-space:nowrap">Kontext</th>
+  <th style="white-space:nowrap">Lizenz</th>
+</tr></thead>
+<tbody>
+  <tr>
+    <td class="col-name">Muse Glimmer 1.5 30B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes" title="Bild und Video">✓</td>
+    <td class="cap-cell cap-yes" title="Reasoning-Effort low bis xhigh">✓</td>
+    <td class="cap-cell cap-yes" title="Agentisches Tool-Use">✓</td>
+    <td class="cap-cell cap-part" title="Sprachabdeckung in den Quellen nicht belegt">~</td>
+    <td class="col-mono">1M</td>
+    <td class="col-mono col-muted">Apache 2.0</td>
+  </tr>
+  <tr>
+    <td class="col-name">Muse Glimmer 30B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes" title="nur Bild, kein Video">✓</td>
+    <td class="cap-cell cap-part" title="Reasoning-Effort nur für 1.5 belegt">~</td>
+    <td class="cap-cell cap-yes" title="Agentisches Tool-Use">✓</td>
+    <td class="cap-cell cap-part" title="Sprachabdeckung in den Quellen nicht belegt">~</td>
+    <td class="col-mono">128k+</td>
+    <td class="col-mono col-muted">Apache 2.0</td>
+  </tr>
+  <tr>
+    <td class="col-name">Muse Spark Open 816B</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes">✓</td>
+    <td class="cap-cell cap-yes" title="Bild, Video und Audio als Eingabe">✓</td>
+    <td class="cap-cell cap-yes" title="Reasoning-Effort low bis xhigh">✓</td>
+    <td class="cap-cell cap-yes" title="Agentisches Tool-Use">✓</td>
+    <td class="cap-cell cap-part" title="Sprachabdeckung in den Quellen nicht belegt">~</td>
+    <td class="col-mono">1M</td>
+    <td class="col-mono col-muted">Muse Model License</td>
+  </tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">Quantisierungen</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>Modell</th>
+  <th>Format</th>
+  <th>Variante</th>
+  <th style="white-space:nowrap">VRAM</th>
+  <th>Hinweis</th>
+</tr></thead>
+<tbody>
+  <tr>
+    <td class="col-name">Glimmer 1.5 30B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-IQ2_XXS</td>
+    <td class="col-mono">~10,7 GB</td>
+    <td class="col-muted">Kleinste Stufe (unsloth); nur als Notlösung für 12-GB-Karten</td>
+  </tr>
+  <tr>
+    <td class="col-name">Glimmer 1.5 30B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-Q3_K_XL</td>
+    <td class="col-mono">~14,1 GB</td>
+    <td class="col-muted">UD-IQ3_XXS ~13,1 GB, UD-IQ3_M ~13,4 GB; für 16-GB-Karten</td>
+  </tr>
+  <tr>
+    <td class="col-name">Glimmer 1.5 30B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-Q4_K_XL</td>
+    <td class="col-mono">~15,7 GB</td>
+    <td class="col-muted">UD-IQ4_XS ebenfalls ~15,7 GB; empfohlen für 24-GB-Karten</td>
+  </tr>
+  <tr>
+    <td class="col-name">Glimmer 1.5 30B</td>
+    <td>GGUF</td>
+    <td class="col-mono">NVFP4</td>
+    <td class="col-mono">~16,4 GB</td>
+    <td class="col-muted">Sinnvoll auf Blackwell-GPUs mit nativem FP4</td>
+  </tr>
+  <tr>
+    <td class="col-name">Glimmer 1.5 30B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-Q5_K_M</td>
+    <td class="col-mono">~19,2 GB</td>
+    <td class="col-muted">UD-Q5_K_XL ~21,8 GB; UD-Q6_K_XL ~26,2 GB</td>
+  </tr>
+  <tr>
+    <td class="col-name">Glimmer 1.5 30B</td>
+    <td>GGUF</td>
+    <td class="col-mono">Q8_0</td>
+    <td class="col-mono">~29,6 GB</td>
+    <td class="col-muted">32-GB-Karte oder 48 GB Unified Memory; BF16 ~55,7 GB</td>
+  </tr>
+  <tr>
+    <td class="col-name">Glimmer 30B (1.0)</td>
+    <td>GGUF</td>
+    <td class="col-mono">K-Quant-Dynamic</td>
+    <td class="col-mono">&lt; 20 GB</td>
+    <td class="col-muted">Meta nennt unter 20 GB für das 4-Bit-Sprachmodell; K-Quant-17GB als kleinere Variante. Gleiche Architektur wie 1.5, Dateigrößen daher ähnlich</td>
+  </tr>
+  <tr>
+    <td class="col-name">Spark Open 816B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-IQ1_S</td>
+    <td class="col-mono">~176 GB</td>
+    <td class="col-muted">UD-IQ1_M ~209 GB; kleinste Stufe (unsloth)</td>
+  </tr>
+  <tr>
+    <td class="col-name">Spark Open 816B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-IQ2_XXS</td>
+    <td class="col-mono">~226 GB</td>
+    <td class="col-muted">UD-IQ2_S ~275 GB, UD-Q2_K_XL ~311 GB</td>
+  </tr>
+  <tr>
+    <td class="col-name">Spark Open 816B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-IQ3_XXS</td>
+    <td class="col-mono">~340 GB</td>
+    <td class="col-muted">UD-Q3_K_XL ~401 GB</td>
+  </tr>
+  <tr>
+    <td class="col-name">Spark Open 816B</td>
+    <td>GGUF</td>
+    <td class="col-mono">UD-Q4_K_XL</td>
+    <td class="col-mono">~506 GB</td>
+    <td class="col-muted">Von unsloth als Standard für llama.cpp genannt</td>
+  </tr>
+  <tr>
+    <td class="col-name">Spark Open 816B</td>
+    <td>NVFP4 (offiziell)</td>
+    <td class="col-mono">—</td>
+    <td class="col-mono">~537 GB</td>
+    <td class="col-muted">Meta nennt mindestens 700 GB VRAM inkl. KV-Cache; Multi-GPU Blackwell</td>
+  </tr>
+  <tr>
+    <td class="col-name">Spark Open 816B</td>
+    <td>BF16 (offiziell)</td>
+    <td class="col-mono">—</td>
+    <td class="col-mono">~1,65 TB</td>
+    <td class="col-muted">Meta nennt rund 2 TB VRAM-Budget</td>
+  </tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">KV-Cache nach Kontextlänge (f16, zusätzlich zu den Gewichten)</h2>
+<div class="table-wrap">
+<table>
+<thead><tr>
+  <th>Kontextlänge</th>
+  <th>Glimmer 30B (Sliding Window)</th>
+  <th>Spark Open 816B (alle Layer global angenommen)</th>
+</tr></thead>
+<tbody>
+  <tr>
+    <td class="col-mono">8 K Token</td>
+    <td class="col-mono">~0,2 GB</td>
+    <td class="col-mono">~2,1 GB</td>
+  </tr>
+  <tr>
+    <td class="col-mono">32 K Token</td>
+    <td class="col-mono">~0,5 GB</td>
+    <td class="col-mono">~8,3 GB</td>
+  </tr>
+  <tr>
+    <td class="col-mono">128 K Token</td>
+    <td class="col-mono">~1,8 GB</td>
+    <td class="col-mono">~33,3 GB</td>
+  </tr>
+  <tr>
+    <td class="col-mono">256 K Token</td>
+    <td class="col-mono">~3,6 GB</td>
+    <td class="col-mono">~66,6 GB</td>
+  </tr>
+  <tr>
+    <td class="col-mono">1 M Token</td>
+    <td class="col-mono">~14,0 GB</td>
+    <td class="col-mono">~266 GB</td>
+  </tr>
+</tbody>
+</table>
+</div>
+
+<h2 class="section-title">Deployment</h2>
+<div class="spec-grid">
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">llama.cpp</span>
+      <span class="spec-card-title">GGUF, KV- und MoE-Optimierung</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Architekturen</span><span class="spec-value col-mono" style="font-size:0.8rem">muse-glimmer · muse-spark</span></div>
+    <div class="spec-row"><span class="spec-label">KV-Quantisierung</span><span class="spec-value col-mono" style="font-size:0.8rem">--cache-type-k q8_0 --cache-type-v q8_0</span></div>
+    <div class="spec-row"><span class="spec-label">GPU-Offload</span><span class="spec-value col-mono" style="font-size:0.8rem">-ngl 999</span></div>
+    <div class="spec-row"><span class="spec-label">MoE-Experten in RAM</span><span class="spec-value col-mono" style="font-size:0.8rem">--n-cpu-moe (nur Spark Open)</span></div>
+    <div class="spec-row"><span class="spec-label">Sampling Glimmer</span><span class="spec-value col-mono" style="font-size:0.8rem">--temp 1.0 --top-p 0.95 --top-k 64</span></div>
+    <div class="spec-row"><span class="spec-label">Sampling Spark Open</span><span class="spec-value col-mono" style="font-size:0.8rem">--temp 1.0 --top-p 1.0 --top-k 0</span></div>
+    <div class="spec-row"><span class="spec-label">GGUF-Quelle</span><span class="spec-value">unsloth (Glimmer 1.5, Spark Open)</span></div>
+  </div>
+
+  <div class="spec-card">
+    <div class="spec-card-header">
+      <span class="badge badge-arch">Meta</span>
+      <span class="spec-card-title">Eigene Laufzeiten</span>
+    </div>
+    <div class="spec-row"><span class="spec-label">Glimmer 1.5</span><span class="spec-value">muse-inference (lokale Inferenz-Engine von Meta)</span></div>
+    <div class="spec-row"><span class="spec-label">Spark Open (Mac)</span><span class="spec-value">MLX auf zwei Mac Studio M5 Ultra (je bis 512 GB)</span></div>
+    <div class="spec-row"><span class="spec-label">Spark Open (Server)</span><span class="spec-value">NVFP4 auf Multi-GPU Blackwell, BF16 mit ~2 TB VRAM</span></div>
+    <div class="spec-row"><span class="spec-label">Cloud</span><span class="spec-value">SageMaker AI, Google Cloud Model Garden, Microsoft Foundry</span></div>
+    <div class="spec-row"><span class="spec-label">Reasoning-Effort</span><span class="spec-value">low · medium · high · xhigh (Standard); high/xhigh für Coding und Tool-Ketten</span></div>
+  </div>
+
+</div>
+
+<div class="note-box">
+  <strong>Hinweise:</strong><br>
+  · VRAM-Werte gelten für UD-Q4_K_XL (unsloth) <em>ohne</em> KV-Cache und ohne mmproj. Die Größen stammen von den Hugging-Face-Seiten von unsloth und Meta. Für den Vision-Encoder liegen keine mmproj-Größen vor, rechne mit etwa 1 bis 2 GB zusätzlich.<br>
+  · Die KV-Cache-Werte sind aus den Modellkarten berechnet (f16, Dezimal-GB). Glimmer hat 52 Layer, davon nur 13 mit globaler Attention und 2 KV-Heads. Das sind ~13 KB pro Token. Die 39 Sliding-Window-Layer (Fenster 2.048) kosten konstant etwa 0,08 GB. Deshalb braucht Glimmer bei 1M Kontext nur rund 14 GB. Das gilt, wenn die Laufzeit den Sliding-Window-Cache wirklich auf das Fenster begrenzt. Sonst liegt der Wert deutlich höher.<br>
+  · Spark Open: Die Modellkarte nennt 62 Layer, 16 KV-Heads und Head-Dim 64, aber kein Attention-Muster. Die Tabelle nimmt deshalb alle Layer als global an (~254 KB pro Token). Hat das Modell lokale Layer, fällt der echte Wert niedriger aus.<br>
+  · Bei MoE-Modellen müssen alle Experten im Speicher liegen. Spark Open braucht daher auch mit nur 42 B aktiven Parametern rund 500 GB für Q4. Experten-Offload in den System-RAM hilft erst ab Workstations mit mehreren hundert GB RAM.<br>
+  · Lizenz: Glimmer steht unter Apache 2.0 (zusätzlich gilt Metas Usage Policy). Spark Open steht unter der Muse Model License. Lizenz und Usage Policy müssen jeder Kopie und jedem abgeleiteten Modell beiliegen, Produkte müssen „Built with Muse Spark Open“ anzeigen. Anbieter von Model-as-a-Service mit mehr als 20 Mio. USD Umsatz in 12 Monaten brauchen eine separate Vereinbarung mit Meta. Der Zugriff auf Hugging Face muss beantragt werden und wird manuell freigegeben.<br>
+  · Muse Spark (April 2026) und Muse Spark 1.1 (Juli 2026) erschienen nur als gehostete API ohne Gewichte und fehlen deshalb in den Tabellen. Spark Open ist das erste offene Modell der Spark-Linie.<br>
+  · Die Angaben zu Glimmer 1.0 und 1.5 stammen aus Modellkarten, die sich teils widersprechen (etwa beim Veröffentlichungsdatum von 1.0). Kontext, Video-Eingabe und GGUF-Größen sind nur für 1.5 belegt. Die Sprachabdeckung (Multilingual) nennt keine der Quellen.
+</div>
+
+</div>
+</body>
+</html>
