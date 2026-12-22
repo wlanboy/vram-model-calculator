@@ -14,11 +14,11 @@ CAP_SYMBOLS = {"cap-yes": "✅", "cap-no": "❌", "cap-part": "◐"}
 
 
 class Node:
-    def __init__(self, tag, attrs=None, parent: "Node | None" = None):
+    def __init__(self, tag, attrs=None, parent: Node | None = None):
         self.tag = tag
         self.attrs = dict(attrs or [])
         self.parent = parent
-        self.children: list["Node | str"] = []
+        self.children: list[Node | str] = []
 
     @property
     def classes(self):

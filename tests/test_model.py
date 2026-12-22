@@ -315,6 +315,25 @@ class TestGetModelParamsLlm:
         assert params["kv_layers"] == 4
         assert params["kv_bytes_per_ctx_token"] == 4 * 2 * (512 + 512) * 2
 
+    def test_mtp_assistant_sharing_every_layer_is_still_attention(self, patch_reader):
+        # Gemma 4 MTP draft head: all layers reuse the main model's KV cache.
+        patch_reader["reader"] = llama_reader(**{
+            "general.architecture": str_field("gemma4-assistant"),
+            "gemma4-assistant.block_count": int_field(4),
+            "gemma4-assistant.embedding_length": int_field(256),
+            "gemma4-assistant.attention.head_count": int_field(4),
+            "gemma4-assistant.attention.head_count_kv": int_field(2),
+            "gemma4-assistant.attention.key_length": int_field(512),
+            "gemma4-assistant.attention.value_length": int_field(512),
+            "gemma4-assistant.attention.shared_kv_layers": int_field(4),
+            "gemma4-assistant.vocab_size": int_field(262144),
+        })
+        params = get_model_params("/models/Gemma4/mtp.gguf", file_size_bytes=1)
+        assert params["n_kv_heads"] == 2
+        assert params["kv_layers"] == 0
+        assert params["kv_bytes_per_ctx_token"] == 0
+        assert not params.get("has_missing_fields")
+
     def test_kv_source_map_marks_layers_reusing_another_cache(self, patch_reader):
         # Mistral Large 4: layers 1 and 3 read the MLA cache of layers 0 and 2.
         patch_reader["reader"] = llama_reader(**{

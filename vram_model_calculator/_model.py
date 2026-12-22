@@ -552,8 +552,10 @@ def get_model_params(file_path, file_size_bytes=None, dump_file=None):
     kv_heads_per_layer = _kv_heads_per_layer(reader, arch, n_layers or 0, raw_kv, is_ssm)
     if kv_heads_per_layer is not None:
         # Representative value for display; the per-layer counts drive the
-        # KV-cache size.
-        n_kv_heads = max(kv_heads_per_layer, default=0) or None
+        # KV-cache size. When every layer reuses another model's cache
+        # (Gemma 4 MTP assistant: shared_kv_layers == block_count) all
+        # counts are 0, yet the model is still attention, not SSM.
+        n_kv_heads = max(kv_heads_per_layer, default=0) or (None if is_ssm else raw_kv)
     else:
         # A hybrid whose attention layers can't be told apart counts as pure
         # SSM (no KV cache) rather than as all-attention.
