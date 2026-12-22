@@ -5,6 +5,8 @@ import pytest
 from vram_model_calculator import gguf_scanner
 from vram_model_calculator.gguf_scanner import (
     _backfill_kv_bytes,
+    _canonical_rel,
+    _migrate_hf_keys,
     _refresh_names,
     _short_key,
     get_shard_info,
@@ -37,9 +39,25 @@ class TestShortKey:
     def test_single_component_key_untouched(self):
         assert _short_key("file.gguf") == "file.gguf"
 
-    def test_hf_repo_folder_is_kept(self):
-        key = "models--org--Repo-GGUF/snapshots/abc/file.gguf"
-        assert _short_key(key) == key
+    def test_hf_snapshot_path_drops_hash(self):
+        rel = "models--org--Repo-GGUF/snapshots/abc123/UD-Q4/file.gguf"
+        assert _canonical_rel(rel) == "org/Repo-GGUF/UD-Q4/file.gguf"
+        assert _short_key(_canonical_rel(rel)) == "Repo-GGUF/UD-Q4/file.gguf"
+
+    def test_canonical_rel_leaves_plain_paths_alone(self):
+        assert _canonical_rel("org/Repo-GGUF/file.gguf") == "org/Repo-GGUF/file.gguf"
+
+
+class TestMigrateHfKeys:
+    def test_snapshot_key_is_renamed(self):
+        old = "models--org--Repo-GGUF/snapshots/abc/file.gguf"
+        cache = _migrate_hf_keys({old: {"rel_path": old, "n_layers": 4}})
+        assert cache == {"Repo-GGUF/file.gguf": {"rel_path": "Repo-GGUF/file.gguf", "n_layers": 4}}
+
+    def test_existing_new_key_wins(self):
+        old = "models--org--Repo-GGUF/snapshots/abc/file.gguf"
+        cache = _migrate_hf_keys({old: {"n_layers": 1}, "Repo-GGUF/file.gguf": {"n_layers": 2}})
+        assert cache == {"Repo-GGUF/file.gguf": {"n_layers": 2}}
 
 
 class TestRefreshNames:
@@ -267,6 +285,19 @@ class TestKeys:
             (d / "m.gguf").write_bytes(b"data")
 
         cache = update_cache([str(tmp_path / "a"), str(tmp_path / "b")])
+
+        assert list(cache) == ["My-GGUF/m.gguf"]
+        assert len(scan_env) == 1
+        assert "doppelte Datei" in capsys.readouterr().out
+
+
+    def test_hf_cache_key_has_no_snapshot(self, tmp_path, scan_env, capsys):
+        for snap in ("aaa", "bbb"):
+            d = tmp_path / "hub" / "models--org--My-GGUF" / "snapshots" / snap
+            d.mkdir(parents=True)
+            (d / "m.gguf").write_bytes(b"data")
+
+        cache = update_cache([str(tmp_path / "hub")])
 
         assert list(cache) == ["My-GGUF/m.gguf"]
         assert len(scan_env) == 1

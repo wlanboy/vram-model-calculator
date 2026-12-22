@@ -22,6 +22,7 @@ from .config import (
     resolve_cache_file,
 )
 from .files import collect_gguf_files, get_shard_info, group_shards
+from .hf_cache_picker import _split_repo_dir
 
 # One model to scan: a single file, or the first shard of a complete shard
 # set (size is then the sum of all shards).
@@ -39,15 +40,47 @@ INT_FIELDS = (
 )
 
 
-def _short_key(rel_path):
-    """Cache key for a path relative to its base dir: the org/user folder is
-    stripped unless the path already starts with a GGUF model folder or an
-    HF-cache repo folder (models--org--repo, which carries the model name).
-    Must only be applied once, to the full relative path."""
+def _canonical_rel(rel_path):
+    """Maps an HF-cache path (models--org--repo/snapshots/<hash>/rest) to the
+    LM Studio layout org/repo/rest. The snapshot hash is a storage detail:
+    it must not end up in the cache key, and two snapshots of the same file
+    count as duplicates. Other paths are returned unchanged."""
     parts = rel_path.split('/')
-    if len(parts) >= 2 and not parts[0].upper().endswith('-GGUF') and not parts[0].startswith('models--'):
+    if len(parts) >= 4 and parts[1] == 'snapshots':
+        org, repo = _split_repo_dir(parts[0])
+        if org:
+            return '/'.join([org, repo, *parts[3:]])
+    return rel_path
+
+
+def _short_key(rel_path):
+    """Cache key for a canonical path relative to its base dir (see
+    _canonical_rel): the org/user folder is stripped unless the path already
+    starts with a GGUF model folder. Must only be applied once."""
+    parts = rel_path.split('/')
+    if len(parts) >= 2 and not parts[0].upper().endswith('-GGUF'):
         return '/'.join(parts[1:])
     return rel_path
+
+
+def _migrate_hf_keys(cache):
+    """Renames entries keyed by an HF-cache snapshot path to the key the
+    scanner now assigns, so they are kept without a rescan."""
+    moved = 0
+    for key in list(cache):
+        canonical = _canonical_rel(key)
+        if canonical == key:
+            continue
+        new = _short_key(canonical)
+        entry = cache.pop(key)
+        if new not in cache:
+            if isinstance(entry, dict) and "rel_path" in entry:
+                entry = {**entry, "rel_path": new}
+            cache[new] = entry
+            moved += 1
+    if moved:
+        print(f"✨ {moved} HF-Cache-Schlüssel ohne Snapshot-Pfad umbenannt.")
+    return cache
 
 
 def _refresh_names(cache):
@@ -237,14 +270,14 @@ def _assign_keys(candidates):
     Returns (keyed, duplicate_paths)."""
     by_key = {}
     for c in candidates:
-        by_key.setdefault(_short_key(os.path.relpath(c.path, c.base_dir)), []).append(c)
+        by_key.setdefault(_short_key(_canonical_rel(os.path.relpath(c.path, c.base_dir))), []).append(c)
 
     keyed = {}
     duplicates = []
     for key, group in by_key.items():
         unique = {}
         for c in group:
-            full = os.path.relpath(c.path, c.base_dir)
+            full = _canonical_rel(os.path.relpath(c.path, c.base_dir))
             if full in unique:
                 duplicates.append(c.path)
             else:
@@ -276,7 +309,7 @@ def update_cache(base_dirs, prune=False, cache_file=None, skip_patterns=None,
     dump_file = metadata_dump_file(cache_file)
 
     raw, file_version = _load_cache(cache_file)
-    cache = _backfill_compute_buffer(_backfill_kv_bytes(_migrate_legacy_ints(_refresh_names(dict(raw)))))
+    cache = _backfill_compute_buffer(_backfill_kv_bytes(_migrate_legacy_ints(_refresh_names(_migrate_hf_keys(dict(raw))))))
 
     def save_if_changed():
         if cache == raw:
@@ -348,7 +381,11 @@ def update_cache(base_dirs, prune=False, cache_file=None, skip_patterns=None,
         for err in errors:
             print(f"  - {err}")
 
-    dump_count = sum(1 for v in cache.values() if isinstance(v, dict) and v.get("has_missing_fields"))
+    # Only files found in this run: stale entries were never dumped.
+    dump_count = sum(
+        1 for k in keyed
+        if isinstance(cache.get(k), dict) and cache[k].get("has_missing_fields")
+    )
     if dump_count:
         print(f"\n📄 {dump_count} Modell(e) mit fehlenden Feldern → Details in '{dump_file}'")
 
