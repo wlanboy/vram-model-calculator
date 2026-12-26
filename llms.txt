@@ -1,0 +1,55 @@
+# VRAM Model Calculator
+
+> Kommandozeilen-Tool und statische Webseite, die lokale GGUF-Modelle scannen und berechnen, ob ein Modell bei einer bestimmten Kontextlänge in den VRAM einer GPU passt.
+
+Der Scanner liest die Metadaten lokaler GGUF-Dateien (Architektur, Layer, KV-Heads, Quantisierung, Sliding Window, Recurrent-State) und speichert sie in `models_cache.json`. Daraus berechnen die CLI und die Webseite `index.html` den Bedarf aus Gewichten, KV-Cache, Recurrent-State, Compute-Buffer und Overhead für Kontextlänge, Sessions, KV-Cache-Typ und Anzahl der GPUs. Weitere Unterbefehle prüfen GGUF-Dateien auf Integrität und auf manipulierte Chat-Templates oder versteckte Daten. Dazu kommen statische Seiten mit Hardware-Übersichten (`hardware/`) und Steckbriefen zu Modellfamilien (`modell-familien/`). Die Webseite liegt auf GitHub Pages unter https://wlanboy.github.io/vram-model-calculator/.
+
+Voraussetzungen sind Python 3.14 oder neuer und uv. Aus dem Repo läuft alles über `uv sync` und `uv run main.py <unterbefehl>`. Als Tool installiert man mit `uv build` und `uv tool install dist/vram_model_calculator-0.1.0-py3-none-any.whl`, der Befehl heißt dann `vram-model-calculator`. Die Webseite lokal: `uv run python -m http.server 8000`, denn `index.html` lädt `models_cache.json` per `fetch()` und funktioniert nicht über `file://`.
+
+Die optionale Konfiguration liegt in `~/.config/vram-model-calculator/config.toml` (Schlüssel `scan_dirs`, `copy_dest`, `skip_patterns`, `cache_file`), `VRAM_CALC_CONFIG` zeigt auf eine andere Datei. Den Cache-Pfad bestimmt in dieser Reihenfolge `--cache`, `VRAM_CALC_CACHE`, `cache_file` oder `models_cache.json` im aktuellen Verzeichnis.
+
+## Befehle
+
+Unterbefehle von `vram-model-calculator` bzw. `uv run main.py`:
+
+- `scan [pfade]`: GGUF-Dateien scannen und `models_cache.json` aktualisieren, ohne Pfade die `scan_dirs`; Optionen `--prune`, `--rescan-all`, `--rescan PATTERN` (mehrfach), `--no-skip`, `--cache PATH`
+- `check [pfade]`: GGUF-Dateien auf Magic-Bytes, Header, Dateigröße und vollständige Shards prüfen, Status `ok`, `incomplete` oder `corrupt`, Exit-Code 1 bei Fehlern
+- `security [pfade]`: Chat-Templates und Dateistruktur statisch auf Schadcode und versteckte Daten prüfen; `--deep` prüft zusätzlich alle Q8_0-Blöcke, `--strict` liefert Exit-Code 1 auch bei Warnungen
+- `calculate`: VRAM-Bedarf im Terminal; Optionen `--gpu GB` (mehrfach), `--ctx 8k,32k,128k`, `--sessions N`, `--cache-type f16|q8_0|q4_0`, `--overhead GB`, `--filter TEXT`, `--fits GB`, `--compact` oder `--json`, `--cache PATH`
+- `hf-copy [auswahl]`: GGUF-Dateien aus `~/.cache/huggingface/hub/` auflisten und nach `<ziel>/<org>/<repo>/` kopieren; Auswahl wie `1,3,5-7` oder `all`, ohne Auswahl interaktiv; `--dry-run`, `--dest PFAD`
+- `hardware`: Tabellen und Übersichtskarten der Hardware-Seiten aus `device.json` und dem Cache erzeugen; `--check`, `--init`, `--dir`, `--cache PATH`
+- `families`: Familienkarten in `index.html` zwischen den Markern erzeugen; `--root`, `--check`
+- `markdown`: Markdown-Dateien der Modellfamilien aus den HTML-Seiten erzeugen; `--root`, `--out`, `--check`
+- Nach der Installation gibt es die alten Kurznamen als Aliase `gguf-scanner` (scan), `gguf-checker` (check), `vram-calculator` (calculate), `hf-copy` (hf-copy)
+
+## Dokumentation
+
+- [README](https://github.com/wlanboy/vram-model-calculator/blob/main/README.md): Installation, alle Unterbefehle, Konfiguration, VRAM-Formel, Webansicht, Hardware-Seiten, CI
+- [gguf-format.md](https://github.com/wlanboy/vram-model-calculator/blob/main/gguf-format.md): Aufbau des GGUF-Formats und welche Metadatenfelder der Scanner auswertet
+
+## Modellfamilien
+
+- [bonsai.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/bonsai.md): Steckbrief Bonsai
+- [deepseekv3.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/deepseekv3.md): Steckbrief DeepSeek V3 und V4 (inkl. R1)
+- [gemma4.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/gemma4.md): Steckbrief Gemma 4
+- [inkling.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/inkling.md): Steckbrief Inkling (Thinking Machines)
+- [k2.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/k2.md): Steckbrief K2 Horizon (MBZUAI)
+- [lfm.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/lfm.md): Steckbrief LFM (Liquid Foundation Models)
+- [ling.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/ling.md): Steckbrief Ling und Ring (inclusionAI)
+- [mistral.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/mistral.md): Steckbrief Mistral und Mixtral
+- [muse.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/muse.md): Steckbrief Muse (Meta)
+- [nemotron.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/nemotron.md): Steckbrief NVIDIA Nemotron
+- [qwen35-38.md](https://github.com/wlanboy/vram-model-calculator/blob/main/modell-familien/qwen35-38.md): Steckbrief Qwen 3.5 bis 3.8
+
+## Hardware
+
+- [GMKtec EVO-X2](https://github.com/wlanboy/vram-model-calculator/blob/main/hardware/GMKtec-EVO-X2/device.json): Ryzen AI Max+ 395 mit 128 GB Unified Memory, Modelldaten als `device.json`
+- [Intel Arc Pro B60](https://github.com/wlanboy/vram-model-calculator/blob/main/hardware/Intel-Arc-Pro-B60/device.json): Workstation-GPU mit 24 GB VRAM, Modelldaten als `device.json`
+- [Intel Arc B580](https://github.com/wlanboy/vram-model-calculator/blob/main/hardware/Intel-Arc-B580/device.json): Consumer-GPU mit 12 GB VRAM, Modelldaten als `device.json`
+
+## Optional
+
+- [plan.md](https://github.com/wlanboy/vram-model-calculator/blob/main/plan.md): Verbesserungsplan mit offenen Punkten zur Genauigkeit der Berechnung
+- [cli.py](https://github.com/wlanboy/vram-model-calculator/blob/main/vram_model_calculator/cli.py): Einstiegspunkt mit allen Unterbefehlen und Aliasen
+- [_model.py](https://github.com/wlanboy/vram-model-calculator/blob/main/vram_model_calculator/_model.py): GGUF-Parser und Berechnung von KV-Cache, Recurrent-State und Compute-Buffer
+- [filter.js](https://github.com/wlanboy/vram-model-calculator/blob/main/filter.js): VRAM-Berechnung, Filter und Sortierung der Webansicht
